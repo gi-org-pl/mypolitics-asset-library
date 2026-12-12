@@ -153,16 +153,17 @@
     {
       "id": "party-konfederacja",
       "kind": "party",
-      "file_url": "https://konfederacja.pl/app/uploads/cropped-Konfederacja-logo-favicon-270x270.png",
-      "source": "https://konfederacja.pl/",
+      "file_url": "https://upload.wikimedia.org/wikipedia/en/d/df/Logo_of_the_Confederation_Liberty_and_Independence.svg",
+      "source": "https://en.wikipedia.org/wiki/File:Logo_of_the_Confederation_Liberty_and_Independence.svg",
       "author": "Konfederacja Wolność i Niepodległość",
       "licence": "official",
       "name": "Konfederacja Wolność i Niepodległość",
       "shape": "square",
-      "background": "#152a47",
+      "background": "#122847",
       "refs": {
         "wikidata": "Q61568052"
-      }
+      },
+      "crop": "0,0,1,0.74"
     },
     {
       "id": "party-nowa-nadzieja",
