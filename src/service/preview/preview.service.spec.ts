@@ -52,6 +52,23 @@ describe('withPreview', () => {
     );
   });
 
+  it('uses only markers that stand on their own lines', () => {
+    const body = `Markers \`${PREVIEW_START}\` and \`${PREVIEW_END}\`.
+${PREVIEW_START}
+old
+${PREVIEW_END}
+`;
+
+    assert.equal(
+      withPreview(body, 'new'),
+      `Markers \`${PREVIEW_START}\` and \`${PREVIEW_END}\`.
+${PREVIEW_START}
+new
+${PREVIEW_END}
+`,
+    );
+  });
+
   it('appends a section when the markers are missing', () => {
     assert.equal(
       withPreview('Intro\n', 'new'),

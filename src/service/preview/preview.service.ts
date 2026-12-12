@@ -23,14 +23,12 @@ export function previewTable(assets: Asset[]): string {
   ].join('\n');
 }
 
+const SECTION = /^<!-- preview:start -->\r?$[\s\S]*?^<!-- preview:end -->\r?$/m;
+
 export function withPreview(body: string, table: string): string {
   const section = `${PREVIEW_START}\n${table}\n${PREVIEW_END}`;
-  const start = body.indexOf(PREVIEW_START);
-  const end = body.indexOf(PREVIEW_END);
-  if (start !== -1 && end > start) {
-    return (
-      body.slice(0, start) + section + body.slice(end + PREVIEW_END.length)
-    );
+  if (SECTION.test(body)) {
+    return body.replace(SECTION, () => section);
   }
   return `${body.trimEnd()}\n\n## Preview\n\n${section}\n`;
 }
