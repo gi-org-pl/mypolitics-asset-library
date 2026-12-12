@@ -1,5 +1,7 @@
 export const PUBLIC_BASE_URL = 'https://assets.mypolitics.pl/';
 
+export const PREVIEW_BASE_URL = 'https://files.mypolitics.pl/';
+
 export const LIBRARY_PREFIX = 'assets/library/';
 
 export const MANIFEST_PREFIX = 'assets/library/manifest/';
