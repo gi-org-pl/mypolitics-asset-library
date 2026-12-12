@@ -15,6 +15,10 @@ export const KINDS = {
       'Logo of an institution, a trade union, a medium or another organisation that is not a party',
     format: 'logo',
   },
+  other: {
+    description: 'Any other picture that more than one quiz or app reuses',
+    format: 'logo',
+  },
   party: {
     description: 'Logo of a political party or a coalition',
     format: 'logo',

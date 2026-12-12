@@ -34,18 +34,13 @@ export const LICENCES = {
     attribution: true,
   },
   official: {
-    name: 'Official document, material, sign or symbol, not protected by copyright (art. 4 of the Polish Copyright Act)',
+    name: 'Official document, material, sign or symbol, such as a flag or the logo of an institution or a party (art. 4 of the Polish Copyright Act)',
     attribution: false,
-    kinds: ['flag', 'organisation', 'symbol'],
+    kinds: ['flag', 'organisation', 'other', 'party', 'symbol'],
   },
   'own-work': {
     name: 'Own work of Generacja Innowacja',
     attribution: false,
-  },
-  'party-logo': {
-    name: 'Logo of a party, used only to name the party',
-    attribution: false,
-    kinds: ['party'],
   },
   'public-domain': {
     name: 'Public domain',

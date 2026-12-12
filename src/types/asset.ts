@@ -1,10 +1,5 @@
 export type AssetMime = 'image/svg+xml' | 'image/webp';
 
-export type AssetName = {
-  pl: string;
-  en?: string;
-};
-
 export type Asset = {
   id: string;
   file: string;
@@ -12,7 +7,7 @@ export type Asset = {
   width: number;
   height: number;
   bytes: number;
-  name: AssetName;
+  name: string;
   source: string;
   author?: string;
   licence: string;

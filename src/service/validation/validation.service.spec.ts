@@ -21,7 +21,7 @@ function asset(overrides: Partial<Asset> = {}): Asset {
     width: 810,
     height: 540,
     bytes: 1200,
-    name: { pl: 'Flaga Unii Europejskiej' },
+    name: 'Flag of the European Union',
     source: 'https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg',
     licence: 'public-domain',
     added: '2026-12-12',
@@ -143,10 +143,33 @@ describe('validateAsset', () => {
     );
   });
 
-  it('keeps the party-logo licence for parties', () => {
-    const errors = validateAsset(asset({ licence: 'party-logo' }), 'flag');
+  it('accepts the official licence for party logos but not for photos', () => {
+    assert.deepEqual(
+      validateAsset(
+        asset({
+          id: 'party-example',
+          file: 'assets/library/party-example.0123abcd.svg',
+          licence: 'official',
+        }),
+        'party',
+      ),
+      [],
+    );
+    const errors = validateAsset(
+      asset({
+        id: 'person-jan-kowalski',
+        file: 'assets/library/person-jan-kowalski.0123abcd.webp',
+        mime: 'image/webp',
+        width: 512,
+        height: 512,
+        licence: 'official',
+      }),
+      'person',
+    );
 
-    assert.ok(errors.some((error) => error.includes('only for party')));
+    assert.deepEqual(errors, [
+      'person-jan-kowalski: the licence official is only for flag, organisation, other, party, symbol assets.',
+    ]);
   });
 
   it('requires a photo to be a square WebP', () => {

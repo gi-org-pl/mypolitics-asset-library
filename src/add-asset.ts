@@ -27,8 +27,7 @@ type AddAssetInput = {
   source: string;
   author: string;
   licence: string;
-  namePl: string;
-  nameEn: string;
+  name: string;
 };
 
 const OUTPUT_DIRECTORY = 'out';
@@ -42,8 +41,7 @@ function readInput(): AddAssetInput {
     source: value('SOURCE'),
     author: value('AUTHOR'),
     licence: value('LICENCE'),
-    namePl: value('NAME_PL'),
-    nameEn: value('NAME_EN'),
+    name: value('NAME'),
   };
 }
 
@@ -60,8 +58,8 @@ function validateInput(input: AddAssetInput): string[] {
       `Unknown licence "${input.licence}"; use one of ${Object.keys(LICENCES).join(', ')}.`,
     );
   }
-  if (!input.namePl) {
-    errors.push('The Polish name is required.');
+  if (!input.name) {
+    errors.push('The name is required.');
   }
   for (const [name, url] of [
     ['file_url', input.fileUrl],
@@ -107,7 +105,7 @@ async function main(): Promise<void> {
     width: file.width,
     height: file.height,
     bytes: file.data.length,
-    name: { pl: input.namePl, ...(input.nameEn ? { en: input.nameEn } : {}) },
+    name: input.name,
     source: input.source || input.fileUrl,
     ...(input.author ? { author: input.author } : {}),
     licence: input.licence,

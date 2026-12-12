@@ -29,7 +29,7 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
       -f id=flag-eu -f kind=flag \
       -f file_url=https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg \
       -f source=https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg \
-      -f licence=public-domain -f name_pl='Flaga Unii Europejskiej' -f name_en='Flag of the European Union'
+      -f licence=public-domain -f name='Flag of the European Union'
     ```
 
     | Input      | What it is                                                                                     |
@@ -40,8 +40,7 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
     | `source`   | `https://` page that shows where the file comes from and its licence; `file_url` if left empty |
     | `author`   | Who to credit; required by the CC BY licences                                                  |
     | `licence`  | One of [the licences](#licences)                                                               |
-    | `name_pl`  | Name in Polish, as the apps show it                                                            |
-    | `name_en`  | Name in English, optional                                                                      |
+    | `name`     | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)   |
 
 3. Open the run. Its summary shows the uploaded file, the manifest entry and how to open the pull request: a link
    that opens it on GitHub, or the command for the GitHub CLI:
@@ -84,15 +83,25 @@ the kind: `party-pis-logo`, `person-donald-tusk`, `flag-pl`, `symbol-pistol`. Us
 or an organisation, and the first name and surname of a person; add a word when two would collide
 (`person-jan-kowalski-1975`). An id never changes once it is merged, because apps may refer to it.
 
+### Names
+
+Every asset has one name, the one the apps show. It is in English, unless it is a proper name, which is written as it
+is spelled in its own language: `Flag of the European Union`, but `Prawo i Sprawiedliwość` and `Donald Tusk`. The
+manifest has no translated names.
+
 ### Kinds
 
 | Kind           | What it is                                                                                  | Format |
 | -------------- | ------------------------------------------------------------------------------------------- | ------ |
 | `flag`         | Flag of a country, a region or an international organisation                                | logo   |
 | `organisation` | Logo of an institution, a trade union, a medium or another organisation that is not a party | logo   |
+| `other`        | Any other picture that more than one quiz or app reuses                                     | logo   |
 | `party`        | Logo of a political party or a coalition                                                    | logo   |
 | `person`       | Photo of a politician or another public person                                              | photo  |
 | `symbol`       | Icon of an idea, a value or a topic, such as a pistol or a tree                             | logo   |
+
+Use `other` only when no kind fits. When several `other` assets have something in common, they deserve a kind of
+their own.
 
 A new kind is added in [`src/config/kinds.ts`](src/config/kinds.ts), in the `kind` options of
 [`add-asset.yaml`](.github/workflows/add-asset.yaml), as an empty `manifest/<kind>.json` and in this table; the
@@ -118,17 +127,16 @@ the SHA-256 of the stored file. A key is never overwritten: files are uploaded w
 Every asset has a source and a licence, and the library takes only what it may publish. When in doubt, do not add
 the file and ask.
 
-| Licence         | When                                                                                                                                       | Author   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| `CC0-1.0`       | The author waived all rights (CC0 1.0)                                                                                                     | optional |
-| `CC-BY-3.0`     | CC BY 3.0                                                                                                                                  | required |
-| `CC-BY-4.0`     | CC BY 4.0                                                                                                                                  | required |
-| `CC-BY-SA-3.0`  | CC BY-SA 3.0                                                                                                                               | required |
-| `CC-BY-SA-4.0`  | CC BY-SA 4.0                                                                                                                               | required |
-| `official`      | Official documents, materials, signs and symbols, which art. 4 of the Polish Copyright Act leaves unprotected; not for `party` or `person` | optional |
-| `own-work`      | Made by Generacja Innowacja                                                                                                                | optional |
-| `party-logo`    | The logo of a party, used only to name that party; only for `party`                                                                        | optional |
-| `public-domain` | The work is in the public domain, as its source states                                                                                     | optional |
+| Licence         | When                                                                                                                                                             | Author   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `CC0-1.0`       | The author waived all rights (CC0 1.0)                                                                                                                           | optional |
+| `CC-BY-3.0`     | CC BY 3.0                                                                                                                                                        | required |
+| `CC-BY-4.0`     | CC BY 4.0                                                                                                                                                        | required |
+| `CC-BY-SA-3.0`  | CC BY-SA 3.0                                                                                                                                                     | required |
+| `CC-BY-SA-4.0`  | CC BY-SA 4.0                                                                                                                                                     | required |
+| `official`      | Official documents, materials, signs and symbols, such as flags and the logos of institutions and parties (art. 4 of the Polish Copyright Act); not for `person` | optional |
+| `own-work`      | Made by Generacja Innowacja                                                                                                                                      | optional |
+| `public-domain` | The work is in the public domain, as its source states                                                                                                           | optional |
 
 - **The source** is the page that states the licence, not a search result or another site that copied the file.
 - **Photos of people** need a free licence from their source (on Wikimedia Commons, usually CC BY or CC BY-SA, with
@@ -177,10 +185,7 @@ Each kind has its own file in [`manifest/`](manifest), sorted by id, with the sc
             "width": 900,
             "height": 600,
             "bytes": 661,
-            "name": {
-                "pl": "Flaga Unii Europejskiej",
-                "en": "Flag of the European Union"
-            },
+            "name": "Flag of the European Union",
             "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
             "licence": "public-domain",
             "added": "2026-12-12"
@@ -225,7 +230,7 @@ To try the add-asset script without uploading anything, run it with the inputs a
 the file to `out/` and the entry to the manifest; discard both afterwards.
 
 ```shell
-INPUT_ID=flag-eu INPUT_KIND=flag INPUT_LICENCE=public-domain INPUT_NAME_PL='Flaga Unii Europejskiej' \
+INPUT_ID=flag-eu INPUT_KIND=flag INPUT_LICENCE=public-domain INPUT_NAME='Flag of the European Union' \
   INPUT_FILE_URL=https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg \
   node src/add-asset.ts
 ```

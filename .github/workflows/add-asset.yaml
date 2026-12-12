@@ -14,6 +14,7 @@ on:
         options:
           - flag
           - organisation
+          - other
           - party
           - person
           - symbol
@@ -41,15 +42,10 @@ on:
           - CC-BY-SA-4.0
           - official
           - own-work
-          - party-logo
           - public-domain
-      name_pl:
-        description: 'Name in Polish'
+      name:
+        description: 'Name shown in the apps: in English, or a proper name as it is spelled (Prawo i Sprawiedliwość)'
         required: true
-        type: string
-      name_en:
-        description: 'Name in English (optional)'
-        required: false
         type: string
 
 concurrency:
@@ -90,8 +86,7 @@ jobs:
           INPUT_SOURCE: ${{ inputs.source }}
           INPUT_AUTHOR: ${{ inputs.author }}
           INPUT_LICENCE: ${{ inputs.licence }}
-          INPUT_NAME_PL: ${{ inputs.name_pl }}
-          INPUT_NAME_EN: ${{ inputs.name_en }}
+          INPUT_NAME: ${{ inputs.name }}
       - name: 'Configure AWS credentials'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:

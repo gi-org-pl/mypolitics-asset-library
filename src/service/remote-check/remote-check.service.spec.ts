@@ -26,7 +26,7 @@ async function published(): Promise<PublishedFixture> {
     width: file.width,
     height: file.height,
     bytes: file.data.length,
-    name: { pl: 'Test' },
+    name: 'Test',
     source: 'https://example.com/',
     licence: 'public-domain',
     added: '2026-12-12',

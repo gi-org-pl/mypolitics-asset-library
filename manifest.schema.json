@@ -65,13 +65,10 @@
           "minimum": 1
         },
         "name": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["pl"],
-          "properties": {
-            "pl": { "type": "string", "minLength": 1, "maxLength": 200 },
-            "en": { "type": "string", "minLength": 1, "maxLength": 200 }
-          }
+          "description": "Name shown in the apps, in English unless it is a proper name, such as the name of a party or a person",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         },
         "source": {
           "description": "Page that shows where the file comes from and under which licence",
