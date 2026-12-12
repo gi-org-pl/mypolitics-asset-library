@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   buildAsset,
   parseRefs,
+  resolveShape,
   validateRequest,
   type AssetRequest,
 } from './asset-builder.service.ts';
@@ -20,6 +21,7 @@ function request(overrides: Partial<AssetRequest> = {}): AssetRequest {
     author: 'Example party',
     licence: 'official',
     name: 'Example party',
+    shape: 'square',
     refs: {},
     ...overrides,
   };
@@ -48,10 +50,22 @@ describe('validateRequest', () => {
         name: '',
         fileUrl: 'http://example.com/a.svg',
         refs: { Sejm: '10 123' },
+        shape: 'round',
       }),
     );
 
-    assert.equal(errors.length, 5);
+    assert.equal(errors.length, 6);
+  });
+});
+
+describe('resolveShape', () => {
+  it('takes the default of the kind unless a shape is given', () => {
+    assert.equal(
+      resolveShape(request({ shape: 'default' }), 'party'),
+      'original',
+    );
+    assert.equal(resolveShape(request({ shape: '' }), 'person'), 'square');
+    assert.equal(resolveShape(request({ shape: 'square' }), 'party'), 'square');
   });
 });
 

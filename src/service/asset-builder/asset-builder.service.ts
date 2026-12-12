@@ -1,4 +1,11 @@
-import { isKindName, KINDS, type KindName } from '../../config/kinds.ts';
+import {
+  DEFAULT_SHAPE,
+  isKindName,
+  isShape,
+  KINDS,
+  type KindName,
+  type Shape,
+} from '../../config/kinds.ts';
 import { isLicenceId, LICENCES } from '../../config/licences.ts';
 import { LIBRARY_PREFIX } from '../../config/library.ts';
 import { fetchFile, type FetchedFile } from '../../infra/http/http.client.ts';
@@ -14,6 +21,7 @@ export type AssetRequest = {
   author: string;
   licence: string;
   name: string;
+  shape: string;
   refs: Record<string, string>;
 };
 
@@ -30,6 +38,10 @@ const REF_KEY_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const REF_VALUE_PATTERN = /^\S{1,100}$/;
 
 const URL_PATTERN = /^https:\/\/\S+$/;
+
+export function resolveShape(request: AssetRequest, kind: KindName): Shape {
+  return isShape(request.shape) ? request.shape : KINDS[kind].shape;
+}
 
 export function today(): string {
   return new Date().toISOString().slice(0, 10);
@@ -69,6 +81,15 @@ export function validateRequest(request: AssetRequest): string[] {
       `${label}: unknown licence "${request.licence}"; use one of ${Object.keys(LICENCES).join(', ')}.`,
     );
   }
+  if (
+    request.shape &&
+    request.shape !== DEFAULT_SHAPE &&
+    !isShape(request.shape)
+  ) {
+    errors.push(
+      `${label}: unknown shape "${request.shape}"; use ${DEFAULT_SHAPE}, original or square.`,
+    );
+  }
   if (!request.name) {
     errors.push(`${label}: the name is required.`);
   }
@@ -100,7 +121,11 @@ export async function buildAsset(
 
   const kind = request.kind;
   const downloaded = await download(request.fileUrl);
-  const file = await normalise(downloaded.data, KINDS[kind].format);
+  const file = await normalise(
+    downloaded.data,
+    KINDS[kind].format,
+    resolveShape(request, kind),
+  );
 
   const asset: Asset = {
     id: request.id,

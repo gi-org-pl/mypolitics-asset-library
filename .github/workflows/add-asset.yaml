@@ -47,6 +47,15 @@ on:
         description: 'Name shown in the apps: in English, or a proper name as it is spelled (Prawo i Sprawiedliwość)'
         required: true
         type: string
+      shape:
+        description: 'original keeps the proportions; square centres a logo on a transparent square or crops a photo; default takes the default of the kind (see README)'
+        required: true
+        default: default
+        type: choice
+        options:
+          - default
+          - original
+          - square
       refs:
         description: 'Ids in other systems, as system=id pairs separated by commas, such as sejm=10/123 (optional)'
         required: false
@@ -92,6 +101,7 @@ jobs:
           INPUT_LICENCE: ${{ inputs.licence }}
           INPUT_NAME: ${{ inputs.name }}
           INPUT_REFS: ${{ inputs.refs }}
+          INPUT_SHAPE: ${{ inputs.shape }}
       - name: 'Configure AWS credentials'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:

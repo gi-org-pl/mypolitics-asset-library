@@ -18,7 +18,7 @@ type PublishedFixture = {
 };
 
 async function published(): Promise<PublishedFixture> {
-  const file = await normalise(SVG, 'logo');
+  const file = await normalise(SVG, 'logo', 'square');
   const asset: Asset = {
     id: 'flag-test',
     file: `assets/library/flag-test.${contentHash(file.data)}.svg`,

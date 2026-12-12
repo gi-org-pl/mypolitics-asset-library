@@ -25,6 +25,7 @@ type BatchItem = {
   author?: unknown;
   licence?: unknown;
   name?: unknown;
+  shape?: unknown;
   refs?: unknown;
 };
 
@@ -62,6 +63,7 @@ function toRequest(item: BatchItem): AssetRequest {
     author: text(item.author),
     licence: text(item.licence),
     name: text(item.name),
+    shape: text(item.shape),
     refs,
   };
 }

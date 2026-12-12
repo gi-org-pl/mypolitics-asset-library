@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { Ajv } from 'ajv';
 import { parse } from 'yaml';
-import { isKindName, KINDS } from '../../config/kinds.ts';
+import {
+  DEFAULT_SHAPE,
+  isKindName,
+  KINDS,
+  SHAPES,
+} from '../../config/kinds.ts';
 import { isLicenceId, LICENCES } from '../../config/licences.ts';
 import { LIBRARY_PREFIX, LIMITS } from '../../config/library.ts';
 import type { Asset, ManifestFile } from '../../types/asset.ts';
@@ -74,19 +79,13 @@ export function validateAsset(asset: Asset, kind: string): string[] {
     );
   }
 
-  if (asset.width !== asset.height) {
-    errors.push(
-      `${prefix} every asset is square, not ${asset.width}x${asset.height}.`,
-    );
-  }
-
   if (isKindName(kind)) {
     const format = KINDS[kind].format;
     if (format === 'photo') {
       if (asset.mime !== 'image/webp') {
         errors.push(`${prefix} a photo has to be a WebP file.`);
       }
-      if (asset.width > LIMITS.photoSide) {
+      if (Math.max(asset.width, asset.height) > LIMITS.photoSide) {
         errors.push(`${prefix} a photo is at most ${LIMITS.photoSide} px.`);
       }
       if (asset.bytes > LIMITS.photoBytes) {
@@ -213,6 +212,7 @@ export function validateWorkflowOptions(workflowText: string): string[] {
   const expected: Record<string, string[]> = {
     kind: Object.keys(KINDS),
     licence: Object.keys(LICENCES),
+    shape: [DEFAULT_SHAPE, ...SHAPES],
   };
 
   for (const [input, values] of Object.entries(expected)) {

@@ -41,6 +41,7 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
     | `author`   | Who to credit; required by the CC BY licences                                                  |
     | `licence`  | One of [the licences](#licences)                                                               |
     | `name`     | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)   |
+    | `shape`    | `original`, `square` or `default`, the default of the kind (see [Files](#files))               |
     | `refs`     | Ids of the same thing in other systems, optional (see [References](#references))               |
 
 3. Open the run. Its summary shows the uploaded file, the manifest entry and how to open the pull request: a link
@@ -79,13 +80,14 @@ For more than a few assets, the [`add-assets`](.github/workflows/add-assets.yaml
                 "author": "Partia Razem",
                 "licence": "official",
                 "name": "Partia Razem",
+                "shape": "square",
                 "refs": { "wikidata": "Q21006495" }
             }
         ]
     }
     ```
 
-    The fields are the inputs of `add-asset`; `source`, `author` and `refs` are optional.
+    The fields are the inputs of `add-asset`; `source`, `author`, `shape` and `refs` are optional.
 
 2. Run **add-assets** on `main` with the branch, the path of the list and a name for the batch:
 
@@ -142,14 +144,14 @@ repository. In the workflow input they are written as `sejm=10/123,wikidata=Q42`
 
 ### Kinds
 
-| Kind           | What it is                                                                                  | Format |
-| -------------- | ------------------------------------------------------------------------------------------- | ------ |
-| `flag`         | Flag of a country, a region or an international organisation                                | logo   |
-| `organisation` | Logo of an institution, a trade union, a medium or another organisation that is not a party | logo   |
-| `other`        | Any other picture that more than one quiz or app reuses                                     | logo   |
-| `party`        | Logo of a political party or a coalition                                                    | logo   |
-| `person`       | Photo of a politician or another public person                                              | photo  |
-| `symbol`       | Icon of an idea, a value or a topic, such as a pistol or a tree                             | logo   |
+| Kind           | What it is                                                                                  | Format | Default shape |
+| -------------- | ------------------------------------------------------------------------------------------- | ------ | ------------- |
+| `flag`         | Flag of a country, a region or an international organisation                                | logo   | `original`    |
+| `organisation` | Logo of an institution, a trade union, a medium or another organisation that is not a party | logo   | `original`    |
+| `other`        | Any other picture that more than one quiz or app reuses                                     | logo   | `original`    |
+| `party`        | Logo of a political party or a coalition                                                    | logo   | `original`    |
+| `person`       | Photo of a politician or another public person                                              | photo  | `square`      |
+| `symbol`       | Icon of an idea, a value or a topic, such as a pistol or a tree                             | logo   | `original`    |
 
 Use `other` only when no kind fits. When several `other` assets have something in common, they deserve a kind of
 their own.
@@ -160,14 +162,18 @@ checks fail if the first three differ.
 
 ### Files
 
-| Format | Accepted input            | Stored as                                                                                                                                                                                                                                                      |
-| ------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| logo   | SVG, or PNG, JPEG or WebP | The whole logo centred on a transparent square, with a margin of 6% on each side. An SVG is optimised with SVGO and gets a square view box, at most 200 KB; a raster image becomes WebP, at most 512x512 px and never enlarged, at most 200 KB; at least 64 px |
-| photo  | PNG, JPEG or WebP         | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is), at most 100 KB; at least 128 px                                                                                                                                |
+Every file is normalised by its format and its shape. The shape is chosen per asset (`shape` in the workflow and in
+a batch list); `default` takes the default of the kind from [the table above](#kinds).
 
-Every asset is square, so the apps can show any of them in the same frame. A logo is never cropped, because its text
-would be cut; when a party or an organisation has a square mark of its own that it uses alone (an avatar, a
-favicon), that mark can be added as the asset instead. Prefer SVG for logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
+| Format | Accepted input            | `original`                                                                                  | `square`                                                                                                                                                               |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| logo   | SVG, or PNG, JPEG or WebP | An SVG optimised with SVGO; a raster image as WebP fitted within 512x512 px, never enlarged | The whole logo centred on a transparent square with a margin of 6% on each side: an SVG gets a square view box, a raster image becomes a WebP square of at most 512 px |
+| photo  | PNG, JPEG or WebP         | WebP, the whole photo fitted within 512x512 px, never enlarged                              | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is)                                                                         |
+
+Logos are at most 200 KB and at least 64 px on their longer side; photos at most 100 KB and at least 128 px on their
+shorter side. A logo is never cropped, because its text would be cut; when a party or an organisation has a square
+mark of its own that it uses alone (an avatar, a favicon), that mark can be added as the asset instead. Prefer SVG for
+logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
 
 Each file is stored as `assets/library/<id>.<hash>.<ext>`, where `<hash>` is the first 8 hexadecimal characters of
 the SHA-256 of the stored file. A key is never overwritten: files are uploaded with `If-None-Match: *` and with
@@ -233,11 +239,11 @@ Each kind has its own file in [`manifest/`](manifest), sorted by id, with the sc
     "assets": [
         {
             "id": "flag-eu",
-            "file": "assets/library/flag-eu.06b08d29.svg",
+            "file": "assets/library/flag-eu.4e0fae68.svg",
             "mime": "image/svg+xml",
-            "width": 1023,
-            "height": 1023,
-            "bytes": 708,
+            "width": 900,
+            "height": 600,
+            "bytes": 661,
             "name": "Flag of the European Union",
             "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
             "licence": "public-domain",

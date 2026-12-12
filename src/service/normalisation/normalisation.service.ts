@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import sharp, { type WebpOptions } from 'sharp';
+import sharp, { type Sharp, type WebpOptions } from 'sharp';
 import { optimize } from 'svgo';
-import type { KindFormat } from '../../config/kinds.ts';
+import type { KindFormat, Shape } from '../../config/kinds.ts';
 import { LIMITS } from '../../config/library.ts';
 import type { AssetMime } from '../../types/asset.ts';
 
@@ -32,6 +32,17 @@ type UnsafeSvgPattern = {
   pattern: RegExp;
   reason: string;
 };
+
+const LOGO_ATTEMPTS: WebpOptions[] = [
+  { lossless: true, effort: 6 },
+  { quality: 90, alphaQuality: 100, effort: 6 },
+  { quality: 80, alphaQuality: 100, effort: 6 },
+];
+
+const PHOTO_ATTEMPTS: WebpOptions[] = [82, 75, 68, 60].map((quality) => ({
+  quality,
+  effort: 6,
+}));
 
 const RASTER_FORMATS = new Set(['png', 'jpeg', 'webp']);
 
@@ -71,6 +82,7 @@ export async function detectFormat(input: Buffer): Promise<string> {
 export async function normalise(
   input: Buffer,
   format: KindFormat,
+  shape: Shape,
 ): Promise<NormalisedFile> {
   const detected = await detectFormat(input);
 
@@ -80,7 +92,7 @@ export async function normalise(
         'A photo has to be a PNG, JPEG or WebP file, not an SVG.',
       );
     }
-    return normaliseSvg(input);
+    return normaliseSvg(input, shape);
   }
 
   if (!RASTER_FORMATS.has(detected)) {
@@ -94,10 +106,18 @@ export async function normalise(
     throw new Error('Animated images are not accepted.');
   }
 
-  return format === 'photo' ? normalisePhoto(input) : normaliseLogo(input);
+  if (format === 'photo') {
+    return shape === 'square'
+      ? normalisePhoto(input)
+      : normaliseWholePhoto(input);
+  }
+  return shape === 'square' ? normaliseLogo(input) : normaliseWholeLogo(input);
 }
 
-async function normaliseSvg(input: Buffer): Promise<NormalisedFile> {
+async function normaliseSvg(
+  input: Buffer,
+  shape: Shape,
+): Promise<NormalisedFile> {
   const original = input.toString('utf8');
   const unsafeInOriginal = findUnsafeSvgContent(original);
   if (unsafeInOriginal) {
@@ -119,6 +139,23 @@ async function normaliseSvg(input: Buffer): Promise<NormalisedFile> {
   const height = metadata.height ?? 0;
   if (width < 1 || height < 1) {
     throw new Error('The SVG has no size and no view box.');
+  }
+
+  if (shape === 'original') {
+    const data = Buffer.from(optimised, 'utf8');
+    if (data.length > LIMITS.logoBytes) {
+      throw new Error(
+        `The optimised SVG has ${data.length} bytes, more than the limit of ${LIMITS.logoBytes}.`,
+      );
+    }
+    return {
+      data,
+      mime: 'image/svg+xml',
+      extension: 'svg',
+      width: Math.round(width),
+      height: Math.round(height),
+      hash: contentHash(data),
+    };
   }
 
   const { svg, side } = squareSvg(optimised, width, height);
@@ -226,21 +263,10 @@ async function normalisePhoto(input: Buffer): Promise<NormalisedFile> {
     position: sharp.strategy.attention,
   });
 
-  for (const quality of [82, 75, 68, 60]) {
-    const data = await resized.clone().webp({ quality, effort: 6 }).toBuffer();
-    if (data.length <= LIMITS.photoBytes) {
-      return {
-        data,
-        mime: 'image/webp',
-        extension: 'webp',
-        width: side,
-        height: side,
-        hash: contentHash(data),
-      };
-    }
-  }
-
-  throw new Error(
+  return encodeWebp(
+    resized,
+    PHOTO_ATTEMPTS,
+    LIMITS.photoBytes,
     `The photo stays above ${LIMITS.photoBytes} bytes even at the lowest quality.`,
   );
 }
@@ -276,18 +302,26 @@ async function normaliseLogo(input: Buffer): Promise<NormalisedFile> {
     background: transparent,
   });
 
-  const attempts: WebpOptions[] = [
-    { lossless: true, effort: 6 },
-    { quality: 90, alphaQuality: 100, effort: 6 },
-    { quality: 80, alphaQuality: 100, effort: 6 },
-  ];
+  return encodeWebp(
+    resized,
+    LOGO_ATTEMPTS,
+    LIMITS.logoBytes,
+    `The logo stays above ${LIMITS.logoBytes} bytes even at the lowest quality; use an SVG or a simpler image.`,
+  );
+}
 
+async function encodeWebp(
+  image: Sharp,
+  attempts: WebpOptions[],
+  maxBytes: number,
+  tooLarge: string,
+): Promise<NormalisedFile> {
   for (const options of attempts) {
-    const { data, info } = await resized
+    const { data, info } = await image
       .clone()
       .webp(options)
       .toBuffer({ resolveWithObject: true });
-    if (data.length <= LIMITS.logoBytes) {
+    if (data.length <= maxBytes) {
       return {
         data,
         mime: 'image/webp',
@@ -298,8 +332,47 @@ async function normaliseLogo(input: Buffer): Promise<NormalisedFile> {
       };
     }
   }
+  throw new Error(tooLarge);
+}
 
-  throw new Error(
+async function normaliseWholePhoto(input: Buffer): Promise<NormalisedFile> {
+  const { width, height } = await orientedSize(input);
+  if (Math.min(width, height) < LIMITS.photoMinSide) {
+    throw new Error(
+      `The photo is ${width}x${height}; its shorter side has to be at least ${LIMITS.photoMinSide} px.`,
+    );
+  }
+  const resized = sharp(input)
+    .rotate()
+    .resize(LIMITS.photoSide, LIMITS.photoSide, {
+      fit: 'inside',
+      withoutEnlargement: true,
+    });
+  return encodeWebp(
+    resized,
+    PHOTO_ATTEMPTS,
+    LIMITS.photoBytes,
+    `The photo stays above ${LIMITS.photoBytes} bytes even at the lowest quality.`,
+  );
+}
+
+async function normaliseWholeLogo(input: Buffer): Promise<NormalisedFile> {
+  const size = await orientedSize(input);
+  if (Math.max(size.width, size.height) < LIMITS.logoMinSide) {
+    throw new Error(
+      `The image is ${size.width}x${size.height}; its longer side has to be at least ${LIMITS.logoMinSide} px.`,
+    );
+  }
+  const resized = sharp(input)
+    .rotate()
+    .resize(LIMITS.logoMaxSide, LIMITS.logoMaxSide, {
+      fit: 'inside',
+      withoutEnlargement: true,
+    });
+  return encodeWebp(
+    resized,
+    LOGO_ATTEMPTS,
+    LIMITS.logoBytes,
     `The logo stays above ${LIMITS.logoBytes} bytes even at the lowest quality; use an SVG or a simpler image.`,
   );
 }

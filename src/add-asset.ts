@@ -29,6 +29,7 @@ function readRequest(): AssetRequest {
     author: value('AUTHOR'),
     licence: value('LICENCE'),
     name: value('NAME'),
+    shape: value('SHAPE'),
     refs: parseRefs(value('REFS')),
   };
 }

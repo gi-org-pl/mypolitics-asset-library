@@ -184,10 +184,8 @@ describe('validateAsset', () => {
     assert.ok(errors.some((error) => error.includes('WebP')));
   });
 
-  it('requires every asset to be square', () => {
-    const errors = validateAsset(asset({ width: 810 }), 'flag');
-
-    assert.deepEqual(errors, ['flag-eu: every asset is square, not 810x540.']);
+  it('accepts assets that are not square', () => {
+    assert.deepEqual(validateAsset(asset({ width: 810 }), 'flag'), []);
   });
 
   it('accepts references to other systems', () => {
@@ -213,6 +211,6 @@ describe('validateWorkflowOptions', () => {
       'on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        options: [flag]\n',
     );
 
-    assert.equal(errors.length, 2);
+    assert.equal(errors.length, 3);
   });
 });
