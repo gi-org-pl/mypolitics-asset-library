@@ -30,6 +30,7 @@ function readRequest(): AssetRequest {
     licence: value('LICENCE'),
     name: value('NAME'),
     shape: value('SHAPE'),
+    removeBackground: value('REMOVE_BACKGROUND'),
     refs: parseRefs(value('REFS')),
   };
 }

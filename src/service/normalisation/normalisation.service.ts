@@ -4,6 +4,7 @@ import { optimize } from 'svgo';
 import type { KindFormat, Shape } from '../../config/kinds.ts';
 import { LIMITS } from '../../config/library.ts';
 import type { AssetMime } from '../../types/asset.ts';
+import { removeBackground } from '../background/background.service.ts';
 
 export type NormalisedFile = {
   data: Buffer;
@@ -21,6 +22,12 @@ type ImageSize = {
 
 export type ImageInfo = ImageSize & {
   format: string;
+};
+
+export type NormaliseOptions = {
+  format: KindFormat;
+  shape: Shape;
+  removeBackground: boolean;
 };
 
 export type SquaredSvg = {
@@ -81,9 +88,11 @@ export async function detectFormat(input: Buffer): Promise<string> {
 
 export async function normalise(
   input: Buffer,
-  format: KindFormat,
-  shape: Shape,
+  { format, shape, removeBackground: withoutBackground }: NormaliseOptions,
 ): Promise<NormalisedFile> {
+  if (withoutBackground && format !== 'photo') {
+    throw new Error('Only the background of a photo can be removed.');
+  }
   const detected = await detectFormat(input);
 
   if (detected === 'svg') {
@@ -107,9 +116,7 @@ export async function normalise(
   }
 
   if (format === 'photo') {
-    return shape === 'square'
-      ? normalisePhoto(input)
-      : normaliseWholePhoto(input);
+    return normalisePhoto(input, shape, withoutBackground);
   }
   return shape === 'square' ? normaliseLogo(input) : normaliseWholeLogo(input);
 }
@@ -248,7 +255,11 @@ async function orientedSize(input: Buffer): Promise<ImageSize> {
   return { width: info.width, height: info.height };
 }
 
-async function normalisePhoto(input: Buffer): Promise<NormalisedFile> {
+async function normalisePhoto(
+  input: Buffer,
+  shape: Shape,
+  withoutBackground: boolean,
+): Promise<NormalisedFile> {
   const { width, height } = await orientedSize(input);
   const shortSide = Math.min(width, height);
   if (shortSide < LIMITS.photoMinSide) {
@@ -258,13 +269,22 @@ async function normalisePhoto(input: Buffer): Promise<NormalisedFile> {
   }
 
   const side = Math.min(LIMITS.photoSide, shortSide);
-  const resized = sharp(input).rotate().resize(side, side, {
-    fit: 'cover',
-    position: sharp.strategy.attention,
-  });
+  const resized =
+    shape === 'square'
+      ? sharp(input).rotate().resize(side, side, {
+          fit: 'cover',
+          position: sharp.strategy.attention,
+        })
+      : sharp(input).rotate().resize(LIMITS.photoSide, LIMITS.photoSide, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        });
+  const prepared = withoutBackground
+    ? sharp(await removeBackground(await resized.png().toBuffer()))
+    : resized;
 
   return encodeWebp(
-    resized,
+    prepared,
     PHOTO_ATTEMPTS,
     LIMITS.photoBytes,
     `The photo stays above ${LIMITS.photoBytes} bytes even at the lowest quality.`,
@@ -333,27 +353,6 @@ async function encodeWebp(
     }
   }
   throw new Error(tooLarge);
-}
-
-async function normaliseWholePhoto(input: Buffer): Promise<NormalisedFile> {
-  const { width, height } = await orientedSize(input);
-  if (Math.min(width, height) < LIMITS.photoMinSide) {
-    throw new Error(
-      `The photo is ${width}x${height}; its shorter side has to be at least ${LIMITS.photoMinSide} px.`,
-    );
-  }
-  const resized = sharp(input)
-    .rotate()
-    .resize(LIMITS.photoSide, LIMITS.photoSide, {
-      fit: 'inside',
-      withoutEnlargement: true,
-    });
-  return encodeWebp(
-    resized,
-    PHOTO_ATTEMPTS,
-    LIMITS.photoBytes,
-    `The photo stays above ${LIMITS.photoBytes} bytes even at the lowest quality.`,
-  );
 }
 
 async function normaliseWholeLogo(input: Buffer): Promise<NormalisedFile> {

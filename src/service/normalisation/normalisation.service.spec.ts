@@ -38,7 +38,11 @@ function plain(width: number, height: number): Promise<Buffer> {
 
 describe('normalise', () => {
   it('optimises an SVG logo and centres it on a square with a margin', async () => {
-    const file = await normalise(SVG, 'logo', 'square');
+    const file = await normalise(SVG, {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+    });
 
     assert.equal(file.mime, 'image/svg+xml');
     assert.equal(file.extension, 'svg');
@@ -63,15 +67,33 @@ describe('normalise', () => {
       '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>',
     );
 
-    await assert.rejects(normalise(svg, 'logo', 'square'), /contains a script/);
+    await assert.rejects(
+      normalise(svg, {
+        format: 'logo',
+        shape: 'square',
+        removeBackground: false,
+      }),
+      /contains a script/,
+    );
   });
 
   it('refuses an SVG as a photo', async () => {
-    await assert.rejects(normalise(SVG, 'photo', 'square'), /photo has to be/);
+    await assert.rejects(
+      normalise(SVG, {
+        format: 'photo',
+        shape: 'square',
+        removeBackground: false,
+      }),
+      /photo has to be/,
+    );
   });
 
   it('crops a photo to a 512 px WebP square within 100 KB', async () => {
-    const file = await normalise(await noise(800, 600), 'photo', 'square');
+    const file = await normalise(await noise(800, 600), {
+      format: 'photo',
+      shape: 'square',
+      removeBackground: false,
+    });
     const info = await readImageInfo(file.data);
 
     assert.equal(file.mime, 'image/webp');
@@ -81,20 +103,32 @@ describe('normalise', () => {
   });
 
   it('keeps a small photo at its own size', async () => {
-    const file = await normalise(await noise(300, 400), 'photo', 'square');
+    const file = await normalise(await noise(300, 400), {
+      format: 'photo',
+      shape: 'square',
+      removeBackground: false,
+    });
 
     assert.deepEqual([file.width, file.height], [300, 300]);
   });
 
   it('refuses a photo below the minimum size', async () => {
     await assert.rejects(
-      normalise(await noise(100, 100), 'photo', 'square'),
+      normalise(await noise(100, 100), {
+        format: 'photo',
+        shape: 'square',
+        removeBackground: false,
+      }),
       /at least 128 px/,
     );
   });
 
   it('fits a raster logo into a transparent 512 px square', async () => {
-    const file = await normalise(await plain(1000, 500), 'logo', 'square');
+    const file = await normalise(await plain(1000, 500), {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+    });
 
     assert.equal(file.mime, 'image/webp');
     assert.deepEqual([file.width, file.height], [512, 512]);
@@ -106,14 +140,22 @@ describe('normalise', () => {
   });
 
   it('does not enlarge a small logo, only makes it square', async () => {
-    const file = await normalise(await plain(200, 100), 'logo', 'square');
+    const file = await normalise(await plain(200, 100), {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+    });
 
     assert.deepEqual([file.width, file.height], [227, 227]);
   });
 
   it('refuses files that are not images', async () => {
     await assert.rejects(
-      normalise(Buffer.from('hello'), 'logo', 'square'),
+      normalise(Buffer.from('hello'), {
+        format: 'logo',
+        shape: 'square',
+        removeBackground: false,
+      }),
       /not an image/,
     );
   });
@@ -130,26 +172,45 @@ describe('normalise', () => {
       .gif()
       .toBuffer();
 
-    await assert.rejects(normalise(gif, 'logo', 'square'), /a gif image/);
+    await assert.rejects(
+      normalise(gif, {
+        format: 'logo',
+        shape: 'square',
+        removeBackground: false,
+      }),
+      /a gif image/,
+    );
   });
 });
 
 describe('normalise with the original shape', () => {
   it('keeps the proportions of an SVG logo', async () => {
-    const file = await normalise(SVG, 'logo', 'original');
+    const file = await normalise(SVG, {
+      format: 'logo',
+      shape: 'original',
+      removeBackground: false,
+    });
 
     assert.deepEqual([file.width, file.height], [300, 200]);
     assert.match(file.data.toString(), /^<svg[^>]* width="300" height="200"/);
   });
 
   it('fits a raster logo within 512 px without padding', async () => {
-    const file = await normalise(await plain(1000, 500), 'logo', 'original');
+    const file = await normalise(await plain(1000, 500), {
+      format: 'logo',
+      shape: 'original',
+      removeBackground: false,
+    });
 
     assert.deepEqual([file.width, file.height], [512, 256]);
   });
 
   it('keeps the whole photo within 512 px', async () => {
-    const file = await normalise(await noise(800, 600), 'photo', 'original');
+    const file = await normalise(await noise(800, 600), {
+      format: 'photo',
+      shape: 'original',
+      removeBackground: false,
+    });
 
     assert.deepEqual([file.width, file.height], [512, 384]);
   });

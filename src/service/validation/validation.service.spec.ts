@@ -211,6 +211,6 @@ describe('validateWorkflowOptions', () => {
       'on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        options: [flag]\n',
     );
 
-    assert.equal(errors.length, 3);
+    assert.equal(errors.length, 4);
   });
 });

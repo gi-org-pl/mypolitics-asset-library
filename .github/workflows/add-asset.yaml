@@ -56,6 +56,15 @@ on:
           - default
           - original
           - square
+      remove_background:
+        description: 'Remove the background of a photo; default takes the default of the kind (see README)'
+        required: true
+        default: default
+        type: choice
+        options:
+          - default
+          - 'true'
+          - 'false'
       refs:
         description: 'Ids in other systems, as system=id pairs separated by commas, such as sejm=10/123 (optional)'
         required: false
@@ -89,6 +98,11 @@ jobs:
           cache: npm
       - name: 'Install dependencies'
         run: 'npm ci'
+      - name: 'Restore the background removal model'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/models
+          key: models-${{ hashFiles('src/service/background/background.service.ts') }}
       - name: 'Download, check and normalise the file, and add it to the manifest'
         id: asset
         run: 'node src/add-asset.ts'
@@ -102,6 +116,8 @@ jobs:
           INPUT_NAME: ${{ inputs.name }}
           INPUT_REFS: ${{ inputs.refs }}
           INPUT_SHAPE: ${{ inputs.shape }}
+          INPUT_REMOVE_BACKGROUND: ${{ inputs.remove_background }}
+          MODEL_CACHE_DIR: .cache/models
       - name: 'Configure AWS credentials'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:

@@ -1,5 +1,5 @@
 import {
-  DEFAULT_SHAPE,
+  DEFAULT_OPTION,
   isKindName,
   isShape,
   KINDS,
@@ -22,6 +22,7 @@ export type AssetRequest = {
   licence: string;
   name: string;
   shape: string;
+  removeBackground: string;
   refs: Record<string, string>;
 };
 
@@ -39,8 +40,19 @@ const REF_VALUE_PATTERN = /^\S{1,100}$/;
 
 const URL_PATTERN = /^https:\/\/\S+$/;
 
+const SWITCHES = ['true', 'false'];
+
 export function resolveShape(request: AssetRequest, kind: KindName): Shape {
   return isShape(request.shape) ? request.shape : KINDS[kind].shape;
+}
+
+export function resolveRemoveBackground(
+  request: AssetRequest,
+  kind: KindName,
+): boolean {
+  return SWITCHES.includes(request.removeBackground)
+    ? request.removeBackground === 'true'
+    : KINDS[kind].removeBackground;
 }
 
 export function today(): string {
@@ -83,11 +95,20 @@ export function validateRequest(request: AssetRequest): string[] {
   }
   if (
     request.shape &&
-    request.shape !== DEFAULT_SHAPE &&
+    request.shape !== DEFAULT_OPTION &&
     !isShape(request.shape)
   ) {
     errors.push(
-      `${label}: unknown shape "${request.shape}"; use ${DEFAULT_SHAPE}, original or square.`,
+      `${label}: unknown shape "${request.shape}"; use ${DEFAULT_OPTION}, original or square.`,
+    );
+  }
+  if (
+    request.removeBackground &&
+    request.removeBackground !== DEFAULT_OPTION &&
+    !SWITCHES.includes(request.removeBackground)
+  ) {
+    errors.push(
+      `${label}: remove_background is ${DEFAULT_OPTION}, true or false, not "${request.removeBackground}".`,
     );
   }
   if (!request.name) {
@@ -121,11 +142,11 @@ export async function buildAsset(
 
   const kind = request.kind;
   const downloaded = await download(request.fileUrl);
-  const file = await normalise(
-    downloaded.data,
-    KINDS[kind].format,
-    resolveShape(request, kind),
-  );
+  const file = await normalise(downloaded.data, {
+    format: KINDS[kind].format,
+    shape: resolveShape(request, kind),
+    removeBackground: resolveRemoveBackground(request, kind),
+  });
 
   const asset: Asset = {
     id: request.id,

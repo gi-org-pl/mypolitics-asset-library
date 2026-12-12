@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   buildAsset,
   parseRefs,
+  resolveRemoveBackground,
   resolveShape,
   validateRequest,
   type AssetRequest,
@@ -22,6 +23,7 @@ function request(overrides: Partial<AssetRequest> = {}): AssetRequest {
     licence: 'official',
     name: 'Example party',
     shape: 'square',
+    removeBackground: 'default',
     refs: {},
     ...overrides,
   };
@@ -51,21 +53,31 @@ describe('validateRequest', () => {
         fileUrl: 'http://example.com/a.svg',
         refs: { Sejm: '10 123' },
         shape: 'round',
+        removeBackground: 'yes',
       }),
     );
 
-    assert.equal(errors.length, 6);
+    assert.equal(errors.length, 7);
   });
 });
 
-describe('resolveShape', () => {
-  it('takes the default of the kind unless a shape is given', () => {
+describe('resolveShape and resolveRemoveBackground', () => {
+  it('take the default of the kind unless a value is given', () => {
     assert.equal(
-      resolveShape(request({ shape: 'default' }), 'party'),
+      resolveShape(request({ shape: 'default' }), 'flag'),
       'original',
     );
     assert.equal(resolveShape(request({ shape: '' }), 'person'), 'square');
-    assert.equal(resolveShape(request({ shape: 'square' }), 'party'), 'square');
+    assert.equal(
+      resolveShape(request({ shape: 'original' }), 'party'),
+      'original',
+    );
+    assert.equal(resolveRemoveBackground(request(), 'person'), true);
+    assert.equal(resolveRemoveBackground(request(), 'party'), false);
+    assert.equal(
+      resolveRemoveBackground(request({ removeBackground: 'false' }), 'person'),
+      false,
+    );
   });
 });
 

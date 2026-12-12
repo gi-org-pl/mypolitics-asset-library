@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Ajv } from 'ajv';
 import { parse } from 'yaml';
 import {
-  DEFAULT_SHAPE,
+  DEFAULT_OPTION,
   isKindName,
   KINDS,
   SHAPES,
@@ -212,7 +212,8 @@ export function validateWorkflowOptions(workflowText: string): string[] {
   const expected: Record<string, string[]> = {
     kind: Object.keys(KINDS),
     licence: Object.keys(LICENCES),
-    shape: [DEFAULT_SHAPE, ...SHAPES],
+    shape: [DEFAULT_OPTION, ...SHAPES],
+    remove_background: [DEFAULT_OPTION, 'true', 'false'],
   };
 
   for (const [input, values] of Object.entries(expected)) {

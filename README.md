@@ -32,17 +32,18 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
       -f licence=public-domain -f name='Flag of the European Union'
     ```
 
-    | Input      | What it is                                                                                     |
-    | ---------- | ---------------------------------------------------------------------------------------------- |
-    | `id`       | The kind and lowercase words joined with `-`, such as `party-pis-logo` (see [Ids](#ids))       |
-    | `kind`     | One of [the kinds](#kinds)                                                                     |
-    | `file_url` | `https://` address of the file itself: SVG, PNG, JPEG or WebP, at most 10 MB                   |
-    | `source`   | `https://` page that shows where the file comes from and its licence; `file_url` if left empty |
-    | `author`   | Who to credit; required by the CC BY licences                                                  |
-    | `licence`  | One of [the licences](#licences)                                                               |
-    | `name`     | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)   |
-    | `shape`    | `original`, `square` or `default`, the default of the kind (see [Files](#files))               |
-    | `refs`     | Ids of the same thing in other systems, optional (see [References](#references))               |
+    | Input               | What it is                                                                                        |
+    | ------------------- | ------------------------------------------------------------------------------------------------- |
+    | `id`                | The kind and lowercase words joined with `-`, such as `party-pis-logo` (see [Ids](#ids))          |
+    | `kind`              | One of [the kinds](#kinds)                                                                        |
+    | `file_url`          | `https://` address of the file itself: SVG, PNG, JPEG or WebP, at most 10 MB                      |
+    | `source`            | `https://` page that shows where the file comes from and its licence; `file_url` if left empty    |
+    | `author`            | Who to credit; required by the CC BY licences                                                     |
+    | `licence`           | One of [the licences](#licences)                                                                  |
+    | `name`              | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)      |
+    | `shape`             | `original`, `square` or `default`, the default of the kind (see [Files](#files))                  |
+    | `remove_background` | `true`, `false` or `default` (`true` for `person`), photos only (see [Backgrounds](#backgrounds)) |
+    | `refs`              | Ids of the same thing in other systems, optional (see [References](#references))                  |
 
 3. Open the run. Its summary shows the uploaded file, the manifest entry and how to open the pull request: a link
    that opens it on GitHub, or the command for the GitHub CLI:
@@ -87,7 +88,7 @@ For more than a few assets, the [`add-assets`](.github/workflows/add-assets.yaml
     }
     ```
 
-    The fields are the inputs of `add-asset`; `source`, `author`, `shape` and `refs` are optional.
+    The fields are the inputs of `add-asset`; `source`, `author`, `shape`, `remove_background` and `refs` are optional.
 
 2. Run **add-assets** on `main` with the branch, the path of the list and a name for the batch:
 
@@ -147,10 +148,10 @@ repository. In the workflow input they are written as `sejm=10/123,wikidata=Q42`
 | Kind           | What it is                                                                                  | Format | Default shape |
 | -------------- | ------------------------------------------------------------------------------------------- | ------ | ------------- |
 | `flag`         | Flag of a country, a region or an international organisation                                | logo   | `original`    |
-| `organisation` | Logo of an institution, a trade union, a medium or another organisation that is not a party | logo   | `original`    |
+| `organisation` | Logo of an institution, a trade union, a medium or another organisation that is not a party | logo   | `square`      |
 | `other`        | Any other picture that more than one quiz or app reuses                                     | logo   | `original`    |
-| `party`        | Logo of a political party or a coalition                                                    | logo   | `original`    |
-| `person`       | Photo of a politician or another public person                                              | photo  | `square`      |
+| `party`        | Logo of a political party or a coalition                                                    | logo   | `square`      |
+| `person`       | Photo of a politician or another public person, without its background                      | photo  | `square`      |
 | `symbol`       | Icon of an idea, a value or a topic, such as a pistol or a tree                             | logo   | `original`    |
 
 Use `other` only when no kind fits. When several `other` assets have something in common, they deserve a kind of
@@ -174,6 +175,20 @@ Logos are at most 200 KB and at least 64 px on their longer side; photos at most
 shorter side. A logo is never cropped, because its text would be cut; when a party or an organisation has a square
 mark of its own that it uses alone (an avatar, a favicon), that mark can be added as the asset instead. Prefer SVG for
 logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
+
+### Backgrounds
+
+The background of a photo of a person is removed by default, so the apps can put the person on any colour. The model
+is [MODNet](https://github.com/ZHKKKe/MODNet) (Apache 2.0, the ONNX build
+[`Xenova/modnet`](https://huggingface.co/Xenova/modnet) at a fixed revision), run with
+[Transformers.js](https://github.com/huggingface/transformers.js) (Apache 2.0) inside the workflow; the model is
+downloaded from Hugging Face once and cached. The result is a WebP with transparency. A run fails when less than 5% or
+more than 95% of the photo is left, which means the model did not find a person; run it again with
+`remove_background=false`, or for a bad cut that passes, do the same and replace the asset.
+
+A photo without its background is a changed work. Remove the background only when the licence allows changes: CC0,
+the public domain and CC BY allow it with the author credited, CC BY-SA too, and the result stays under the same
+licence. Licences that forbid changes (ND) are not accepted at all.
 
 Each file is stored as `assets/library/<id>.<hash>.<ext>`, where `<hash>` is the first 8 hexadecimal characters of
 the SHA-256 of the stored file. A key is never overwritten: files are uploaded with `If-None-Match: *` and with

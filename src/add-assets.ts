@@ -26,6 +26,7 @@ type BatchItem = {
   licence?: unknown;
   name?: unknown;
   shape?: unknown;
+  remove_background?: unknown;
   refs?: unknown;
 };
 
@@ -64,6 +65,10 @@ function toRequest(item: BatchItem): AssetRequest {
     licence: text(item.licence),
     name: text(item.name),
     shape: text(item.shape),
+    removeBackground:
+      typeof item.remove_background === 'boolean'
+        ? String(item.remove_background)
+        : text(item.remove_background),
     refs,
   };
 }

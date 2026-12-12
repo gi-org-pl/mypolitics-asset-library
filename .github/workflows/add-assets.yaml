@@ -44,6 +44,11 @@ jobs:
           cache: npm
       - name: 'Install dependencies'
         run: 'npm ci'
+      - name: 'Restore the background removal model'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/models
+          key: models-${{ hashFiles('src/service/background/background.service.ts') }}
       - name: 'Read the list'
         env:
           LIST_BRANCH: ${{ inputs.list_branch }}
@@ -57,6 +62,7 @@ jobs:
         run: 'node src/add-assets.ts out/list.json'
         env:
           BATCH_NAME: ${{ inputs.batch }}
+          MODEL_CACHE_DIR: .cache/models
       - name: 'Configure AWS credentials'
         if: steps.assets.outputs.kinds != ''
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
