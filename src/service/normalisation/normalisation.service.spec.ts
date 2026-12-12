@@ -8,7 +8,8 @@ import {
   readImageInfo,
   recolourSvg,
   squareSvg,
-  tilePaddingFor,
+  markShare,
+  checkTileFit,
 } from './normalisation.service.ts';
 
 const SVG = Buffer.from(
@@ -325,11 +326,51 @@ describe('recolourSvg with black', () => {
   });
 });
 
-describe('tilePaddingFor', () => {
-  it('keeps the corners of the mark inside a circle', () => {
-    assert.equal(tilePaddingFor(100, 100), 0.203);
-    assert.equal(tilePaddingFor(400, 100), 0.093);
-    assert.equal(tilePaddingFor(100, 400), 0.093);
+describe('markShare and checkTileFit', () => {
+  it('sizes a mark so that all of it stays inside the circle', async () => {
+    const square = await sharp({
+      create: { width: 100, height: 100, channels: 4, background: '#000000' },
+    })
+      .png()
+      .toBuffer();
+    const wide = await sharp({
+      create: { width: 400, height: 40, channels: 4, background: '#000000' },
+    })
+      .png()
+      .toBuffer();
+
+    assert.ok(Math.abs((await markShare(square)) - 0.566) < 0.01);
+    assert.ok(Math.abs((await markShare(wide)) - 0.65) < 0.01);
+  });
+
+  it('reports a logo that leaves the circle or the centre', async () => {
+    const tile = await sharp({
+      create: { width: 400, height: 400, channels: 3, background: '#123456' },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: {
+              width: 200,
+              height: 200,
+              channels: 3,
+              background: '#ffffff',
+            },
+          })
+            .png()
+            .toBuffer(),
+          left: 190,
+          top: 190,
+        },
+      ])
+      .png()
+      .toBuffer();
+
+    const errors = await checkTileFit(tile, '#123456');
+
+    assert.equal(errors.length, 2);
+    assert.match(errors[0] ?? '', /outside the circle/);
+    assert.match(errors[1] ?? '', /off the centre/);
   });
 });
 
@@ -359,7 +400,7 @@ describe('tiles', () => {
       background: '#003399',
     });
 
-    assert.deepEqual([file.width, file.height], [168, 168]);
+    assert.deepEqual([file.width, file.height], [175, 175]);
   });
 
   it('paints a transparent raster mark in one colour', async () => {
@@ -446,6 +487,31 @@ describe('knockout and raster recolouring', () => {
 
     assert.deepEqual([...data.subarray(centre, centre + 3)], [255, 255, 255]);
     assert.deepEqual([...data.subarray(0, 3)], [0x12, 0x34, 0x56]);
+  });
+});
+
+describe('knockout', () => {
+  it('cuts out only the background that touches the edges', async () => {
+    const ring = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#ffffff"/><rect x="40" y="40" width="120" height="120" fill="#000000"/><rect x="80" y="80" width="40" height="40" fill="#ffffff"/></svg>',
+    );
+    const png = await sharp(ring).png().toBuffer();
+    const file = await normalise(png, {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+      background: '#c00000',
+      knockout: true,
+    });
+    const { data, info } = await sharp(file.data)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const centre =
+      (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) *
+      info.channels;
+
+    assert.deepEqual([...data.subarray(centre, centre + 3)], [255, 255, 255]);
+    assert.deepEqual([...data.subarray(0, 3)], [0xc0, 0, 0]);
   });
 });
 

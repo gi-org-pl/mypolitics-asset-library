@@ -293,17 +293,170 @@ async function knockoutRaster(input: Buffer): Promise<Buffer> {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
   const corner = [data[0] ?? 0, data[1] ?? 0, data[2] ?? 0];
-  for (let offset = 0; offset < data.length; offset += 4) {
-    if (distance(data, offset, corner) < 60) {
-      data[offset + 3] = 0;
+  const visited = new Uint8Array(width * height);
+  const queue = [0, width - 1, (height - 1) * width, height * width - 1];
+  while (queue.length > 0) {
+    const index = queue.pop() ?? 0;
+    if (visited[index] || distance(data, index * 4, corner) >= 60) {
+      continue;
     }
+    visited[index] = 1;
+    data[index * 4 + 3] = 0;
+    const x = index % width;
+    if (x > 0) queue.push(index - 1);
+    if (x < width - 1) queue.push(index + 1);
+    if (index >= width) queue.push(index - width);
+    if (index < (height - 1) * width) queue.push(index + width);
   }
   return sharp(data, {
     raw: { width: info.width, height: info.height, channels: 4 },
   })
     .png()
     .toBuffer();
+}
+
+type Mask = {
+  inside: (x: number, y: number) => boolean;
+  width: number;
+  height: number;
+};
+
+async function markMask(image: Buffer, size = 400): Promise<Mask> {
+  const { data, info } = await sharp(image, { limitInputPixels: false })
+    .resize(size, size, { fit: 'inside' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const at = (x: number, y: number, channel: number): number =>
+    data[(y * width + x) * 4 + channel] ?? 0;
+  const corners: [number, number][] = [
+    [0, 0],
+    [width - 1, 0],
+    [0, height - 1],
+    [width - 1, height - 1],
+  ];
+  const transparent = corners.some(([x, y]) => at(x, y, 3) < 16);
+  const corner = [at(0, 0, 0), at(0, 0, 1), at(0, 0, 2)];
+  return {
+    width,
+    height,
+    inside: (x, y) =>
+      transparent
+        ? at(x, y, 3) >= 16
+        : Math.abs(at(x, y, 0) - (corner[0] ?? 0)) +
+            Math.abs(at(x, y, 1) - (corner[1] ?? 0)) +
+            Math.abs(at(x, y, 2) - (corner[2] ?? 0)) >=
+          30,
+  };
+}
+
+export async function markShare(image: Buffer): Promise<number> {
+  const { inside, width, height } = await markMask(image);
+  let left = width;
+  let top = height;
+  let right = -1;
+  let bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (inside(x, y)) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    }
+  }
+  if (right < 0) {
+    return Math.min(
+      LIMITS.tileMaxShare,
+      LIMITS.tileFitRadius /
+        (Math.hypot(width, height) / 2 / Math.max(width, height)),
+    );
+  }
+  const centreX = (left + right + 1) / 2;
+  const centreY = (top + bottom + 1) / 2;
+  const longer = Math.max(right - left + 1, bottom - top + 1);
+  let reach = 0;
+  for (let y = top; y <= bottom; y++) {
+    for (let x = left; x <= right; x++) {
+      if (inside(x, y)) {
+        reach = Math.max(
+          reach,
+          Math.hypot(x + 0.5 - centreX, y + 0.5 - centreY) / longer,
+        );
+      }
+    }
+  }
+  return Math.min(LIMITS.tileMaxShare, LIMITS.tileFitRadius / reach);
+}
+
+export async function checkTileFit(
+  tile: Buffer,
+  background: string,
+): Promise<string[]> {
+  const size = 400;
+  const { data } = await sharp(tile, { limitInputPixels: false })
+    .resize(size, size)
+    .flatten({ background })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const colour = [1, 3, 5].map((start) =>
+    parseInt(background.slice(start, start + 2), 16),
+  );
+  let left = size;
+  let top = size;
+  let right = -1;
+  let bottom = -1;
+  let outside = 0;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (distance(data, (y * size + x) * 3, colour) < 40) {
+        continue;
+      }
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+      if (
+        Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) >
+        LIMITS.tileCheckRadius * size
+      ) {
+        outside++;
+      }
+    }
+  }
+  if (right < 0) {
+    return ['the tile shows nothing but its background'];
+  }
+  const errors: string[] = [];
+  if (outside > 0) {
+    errors.push(
+      `${outside} px of the logo lie outside the circle of ${Math.round(LIMITS.tileCheckRadius * 200)}% of the side`,
+    );
+  }
+  const offsetX = ((left + right + 1) / 2 - size / 2) / size;
+  const offsetY = ((top + bottom + 1) / 2 - size / 2) / size;
+  if (
+    Math.abs(offsetX) > LIMITS.tileCentreTolerance ||
+    Math.abs(offsetY) > LIMITS.tileCentreTolerance
+  ) {
+    errors.push(
+      `the logo is ${Math.round(offsetX * 100)}%, ${Math.round(offsetY * 100)}% off the centre`,
+    );
+  }
+  return errors;
+}
+
+async function assertTileFits(tile: Buffer, background: string): Promise<void> {
+  const errors = await checkTileFit(tile, background);
+  if (errors.length > 0) {
+    throw new Error(
+      `The tile does not fit its circle: ${errors.join('; ')}. Change its crop or padding.`,
+    );
+  }
 }
 
 export async function contentBox(image: Buffer): Promise<TrimInfo> {
@@ -567,12 +720,31 @@ async function normaliseSvg(
     };
   }
 
-  const { svg, side } = squareSvg(cropped, width, height, options);
+  const padding =
+    options.background && options.padding === undefined
+      ? (1 -
+          (await markShare(
+            await sharp(Buffer.from(croppedSvg, 'utf8'), {
+              limitInputPixels: false,
+            })
+              .resize(400, 400, { fit: 'inside' })
+              .png()
+              .toBuffer(),
+          ))) /
+        2
+      : options.padding;
+  const { svg, side } = squareSvg(cropped, width, height, {
+    ...options,
+    padding,
+  });
   const data = Buffer.from(svg, 'utf8');
   if (data.length > LIMITS.logoBytes) {
     throw new Error(
       `The optimised SVG has ${data.length} bytes, more than the limit of ${LIMITS.logoBytes}.`,
     );
+  }
+  if (options.background) {
+    await assertTileFits(data, options.background);
   }
 
   const squared = await readImageInfo(data);
@@ -592,12 +764,6 @@ async function normaliseSvg(
   };
 }
 
-export function tilePaddingFor(width: number, height: number): number {
-  const ratio = Math.min(width, height) / Math.max(width, height);
-  const share = (2 * LIMITS.tileContentRadius) / Math.hypot(1, ratio);
-  return round((1 - share) / 2);
-}
-
 function round(value: number): number {
   return Number(value.toFixed(3));
 }
@@ -611,7 +777,7 @@ export function squareSvg(
   const root = svgRoot(svg);
   const [minX, minY, boxWidth, boxHeight] = readViewBox(root[0], width, height);
   const padding = background
-    ? (tilePadding ?? tilePaddingFor(boxWidth, boxHeight))
+    ? (tilePadding ?? (1 - LIMITS.tileMaxShare) / 2)
     : LIMITS.logoPadding;
   const content = 1 - 2 * padding;
   const side = Math.round(Math.max(width, height) / content);
@@ -713,6 +879,7 @@ async function normaliseLogo(
   { background, padding }: SquareOptions,
 ): Promise<NormalisedFile> {
   const input = background ? await trimRaster(source) : source;
+  const share = background ? await markShare(source) : 0;
   const size = await orientedSize(input);
   if (Math.max(size.width, size.height) < LIMITS.logoMinSide) {
     throw new Error(
@@ -720,12 +887,11 @@ async function normaliseLogo(
     );
   }
 
-  const content =
-    1 -
-    2 *
-      (background
-        ? (padding ?? tilePaddingFor(size.width, size.height))
-        : LIMITS.logoPadding);
+  const content = background
+    ? padding === undefined
+      ? share
+      : 1 - 2 * padding
+    : 1 - 2 * LIMITS.logoPadding;
   const side = Math.min(
     LIMITS.logoMaxSide,
     Math.round(Math.max(size.width, size.height) / content),
@@ -750,6 +916,9 @@ async function normaliseLogo(
   const tile = background
     ? sharp(await resized.png().toBuffer()).flatten({ background })
     : resized;
+  if (background) {
+    await assertTileFits(await tile.clone().png().toBuffer(), background);
+  }
 
   return encodeWebp(
     tile,

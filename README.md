@@ -192,16 +192,19 @@ SVG are refused.
 A `square` logo with a `background` becomes a tile: a full square of that colour with the logo centred on it, like
 the square logo of Partia Razem. The empty space around the logo in its file is cut away first (transparent space, or
 a plain background the file already has), so the logo is centred by what is drawn. The logo is then sized so that
-its corners stay inside a circle of 84% of the side, because the apps show these tiles in circles: a square signet
-takes about 60% of the side, a wide wordmark up to 84% of the width. `padding` (a fraction of the side, 0 to 0.4)
-overrides that for one asset. An SVG keeps its drawing inside the tile; a raster logo becomes an opaque WebP. The
+every drawn pixel stays inside a circle of 80% of the side and its longer side takes at most 65% of it, because the
+apps show these tiles in circles: a square signet takes about 57% of the side, a round one or a wide wordmark 65%.
+`padding` (a fraction of the side, 0 to 0.4) overrides that for one asset. Every tile is then checked, when it is built
+and again in the checks of its pull request: a tile with any part of the logo outside a circle of 84% of the side, or
+with the logo more than 3% of the side off the centre, is refused, so a badly cropped logo cannot be merged. An SVG keeps its drawing inside the tile; a raster logo becomes an opaque WebP. The
 manifest keeps the colour in `background`, and the check of a pull request renders the file and compares its corners
 with it.
 
 `recolour` changes colours of the logo, so a mark can be shown in the light version that parties use on their own
 colour: `#263778:#ffffff` changes one colour of an SVG (`#000000` also covers parts with no colour set, which are
 black), `*:#ffffff` paints the whole logo in one colour. A raster logo takes both forms too, once its background is
-transparent; `knockout` makes a plain background transparent first, taking the colour of its top left corner.
+transparent; `knockout` makes a plain background transparent first: the area of the colour of the top left corner that touches
+the edges of the image, so the same colour inside the logo stays.
 
 **Party logos are always tiles of their mark** on a colour of the party:
 
