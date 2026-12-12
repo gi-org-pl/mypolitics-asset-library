@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Asset } from '../../types/asset.ts';
 import {
+  DESCRIPTION_MAX_LENGTH,
   PREVIEW_END,
   PREVIEW_START,
+  previewDescription,
+  previewGallery,
   previewTable,
   withPreview,
 } from './preview.service.ts';
@@ -74,5 +77,44 @@ ${PREVIEW_END}
       withPreview('Intro\n', 'new'),
       `Intro\n\n## Preview\n\n${PREVIEW_START}\nnew\n${PREVIEW_END}\n`,
     );
+  });
+});
+
+function many(count: number): Asset[] {
+  return Array.from({ length: count }, (_, index) => ({
+    ...ASSET,
+    id: `person-example-${index}`,
+    file: `assets/library/person-example-${index}.0123abcd.webp`,
+    source: `https://commons.wikimedia.org/wiki/File:Example_person_${index}.jpg`,
+    author: 'An author with a rather long name',
+  }));
+}
+
+const SUMMARY = 'https://github.com/example/actions/runs/1';
+
+describe('previewDescription', () => {
+  it('keeps the table when it fits', () => {
+    const body = previewDescription('Intro', [ASSET], SUMMARY);
+
+    assert.match(body, /\| Preview \| Id \|/);
+  });
+
+  it('shows a gallery that links to the summary when the table does not fit', () => {
+    const body = previewDescription('Intro', many(460), SUMMARY);
+
+    assert.ok(body.length <= DESCRIPTION_MAX_LENGTH);
+    assert.doesNotMatch(body, /\| Preview \| Id \|/);
+    assert.match(body, /460 assets, too many for a table here/);
+    assert.ok(body.includes(`(${SUMMARY})`));
+    assert.ok(body.includes('person-example-459.0123abcd.webp'));
+  });
+});
+
+describe('previewGallery', () => {
+  it('leaves out the pictures that do not fit and says how many', () => {
+    const gallery = previewGallery(many(100), SUMMARY, 2_000);
+
+    assert.ok(gallery.length <= 2_000);
+    assert.match(gallery, /And \d+ more, shown in the summary only\./);
   });
 });

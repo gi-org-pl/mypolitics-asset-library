@@ -297,7 +297,8 @@ The `integrate` workflow runs on every pull request:
 - `preview`: puts a table of every added or changed asset, with its picture from `files.mypolitics.pl`, into the
   description of the pull request, between the `preview` markers of the
   [template](.github/pull_request_template.md), or in a new section at its end. It runs again on every push, so the
-  table always shows the current state.
+  table always shows the current state. When the table does not fit into a description (65,536 characters, about 200
+  assets), the description shows only the pictures and links to the summary of the check, which has the whole table.
 
 ## Where the rest is
 
