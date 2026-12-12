@@ -222,6 +222,405 @@
       "refs": {
         "wikidata": "Q80578532"
       }
+    },
+    {
+      "id": "party-po",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/en/7/7b/Civic_Platform_of_the_Republic_of_Poland_logo.svg",
+      "source": "https://en.wikipedia.org/wiki/File:Civic_Platform_of_the_Republic_of_Poland_logo.svg",
+      "author": "Platforma Obywatelska",
+      "licence": "official",
+      "name": "Platforma Obywatelska",
+      "shape": "square",
+      "background": "#f68f2d",
+      "crop": "0,0,0.25,1",
+      "recolour": "*:#ffffff",
+      "refs": {
+        "wikidata": "Q156868"
+      }
+    },
+    {
+      "id": "party-nowoczesna",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Nowoczesna_logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Nowoczesna_logo.svg",
+      "author": "Nowoczesna",
+      "licence": "official",
+      "name": "Nowoczesna",
+      "shape": "square",
+      "background": "#005ca9",
+      "crop": "0,0,0.16,1",
+      "recolour": "*:#ffffff",
+      "refs": {
+        "wikidata": "Q20738981"
+      }
+    },
+    {
+      "id": "party-agrounia",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/en/3/3d/AGROunia_logo_2023.svg",
+      "source": "https://en.wikipedia.org/wiki/File:AGROunia_logo_2023.svg",
+      "author": "AgroUnia",
+      "licence": "official",
+      "name": "AgroUnia",
+      "shape": "square",
+      "background": "#16463c",
+      "recolour": "*:#ffffff",
+      "refs": {
+        "wikidata": "Q108167823"
+      }
+    },
+    {
+      "id": "party-aws",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/en/0/02/Logo_of_Akcja_Wyborcza_Solidarno%C5%9B%C4%87.svg",
+      "source": "https://en.wikipedia.org/wiki/File:Logo_of_Akcja_Wyborcza_Solidarność.svg",
+      "author": "Akcja Wyborcza Solidarność",
+      "licence": "official",
+      "name": "Akcja Wyborcza Solidarność",
+      "shape": "square",
+      "background": "#2b2f6e",
+      "crop": "0.2,0.1,0.6,0.62",
+      "refs": {
+        "wikidata": "Q416916"
+      }
+    },
+    {
+      "id": "party-bezpartyjni-samorzadowcy",
+      "kind": "party",
+      "file_url": "https://files.mypolitics.pl/mypolitics2/public-bp_02e6fef61d.png",
+      "source": "https://files.mypolitics.pl/mypolitics2/public-bp_02e6fef61d.png",
+      "author": "Bezpartyjni Samorządowcy",
+      "licence": "official",
+      "name": "Bezpartyjni Samorządowcy",
+      "shape": "square",
+      "background": "#342d56",
+      "refs": {
+        "wikidata": "Q9387199"
+      }
+    },
+    {
+      "id": "party-konfederacja-i-bezpartyjni",
+      "kind": "party",
+      "file_url": "https://files.mypolitics.pl/mypolitics2/public-kib_133001c308.png",
+      "source": "https://files.mypolitics.pl/mypolitics2/public-kib_133001c308.png",
+      "author": "Konfederacja i Bezpartyjni",
+      "licence": "official",
+      "name": "Konfederacja i Bezpartyjni",
+      "shape": "square",
+      "background": "#15253f",
+      "crop": "0.3,0.17,0.4,0.33"
+    },
+    {
+      "id": "party-kld",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/en/5/51/KLD_party_logo.png",
+      "source": "https://en.wikipedia.org/wiki/File:KLD_party_logo.png",
+      "author": "Kongres Liberalno-Demokratyczny",
+      "licence": "official",
+      "name": "Kongres Liberalno-Demokratyczny",
+      "shape": "square",
+      "background": "#1a1a1a",
+      "crop": "0.55,0,0.45,1",
+      "refs": {
+        "wikidata": "Q183351"
+      }
+    },
+    {
+      "id": "party-kpn",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/en/a/ab/Logo_of_Konfederacja_Polski_Niepodleg%C5%82ej.svg",
+      "source": "https://en.wikipedia.org/wiki/File:Logo_of_Konfederacja_Polski_Niepodległej.svg",
+      "author": "Konfederacja Polski Niepodległej",
+      "licence": "official",
+      "name": "Konfederacja Polski Niepodległej",
+      "shape": "square",
+      "background": "#d52b1e",
+      "refs": {
+        "wikidata": "Q1361968"
+      }
+    },
+    {
+      "id": "party-kpp",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Communist_party_of_Poland_%282002%29.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Communist_party_of_Poland_(2002).png",
+      "author": "Komunistyczna Partia Polski",
+      "licence": "official",
+      "name": "Komunistyczna Partia Polski",
+      "shape": "square",
+      "background": "#d7261e",
+      "crop": "0.15,0.2,0.42,0.65",
+      "refs": {
+        "wikidata": "Q2080724"
+      }
+    },
+    {
+      "id": "party-kukiz15",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Logo_Kukiz%2715_%282019%29.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Kukiz'15_(2019).svg",
+      "author": "Kukiz'15",
+      "licence": "official",
+      "name": "Kukiz'15",
+      "shape": "square",
+      "background": "#111111",
+      "recolour": "#000000:#ffffff",
+      "refs": {
+        "wikidata": "Q20740347"
+      }
+    },
+    {
+      "id": "party-nop",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/NOP_P%C5%82omie%C5%84_Symbol.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:NOP_Płomień_Symbol.svg",
+      "author": "Narodowe Odrodzenie Polski",
+      "licence": "official",
+      "name": "Narodowe Odrodzenie Polski",
+      "shape": "square",
+      "background": "#c8102e",
+      "refs": {
+        "wikidata": "Q1074046"
+      }
+    },
+    {
+      "id": "party-polexit",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Polexit_logo_text.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Polexit_logo_text.png",
+      "author": "PolEXIT",
+      "licence": "official",
+      "name": "PolEXIT",
+      "shape": "square",
+      "background": "#27b04a",
+      "crop": "0.4,0,0.13,1",
+      "refs": {
+        "wikidata": "Q126362779"
+      }
+    },
+    {
+      "id": "party-porozumienie",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Porozumienie_2022.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Porozumienie_2022.png",
+      "author": "Porozumienie",
+      "licence": "official",
+      "name": "Porozumienie",
+      "shape": "square",
+      "background": "#2b2a7a",
+      "recolour": "*:#ffffff"
+    },
+    {
+      "id": "party-ppr",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Polish_Workers%27_Party_logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Polish_Workers'_Party_logo.svg",
+      "author": "Polska Partia Robotnicza",
+      "licence": "official",
+      "name": "Polska Partia Robotnicza",
+      "shape": "square",
+      "background": "#1a1a1a",
+      "refs": {
+        "wikidata": "Q687409"
+      }
+    },
+    {
+      "id": "party-pzpr",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Logo_of_the_Polish_United_Workers%27_Party.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_United_Workers'_Party.svg",
+      "author": "Polska Zjednoczona Partia Robotnicza",
+      "licence": "official",
+      "name": "Polska Zjednoczona Partia Robotnicza",
+      "shape": "square",
+      "background": "#e0392b",
+      "refs": {
+        "wikidata": "Q537303"
+      }
+    },
+    {
+      "id": "party-pc",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/en/f/fc/Logo_of_Porozumienie_Centrum.svg",
+      "source": "https://en.wikipedia.org/wiki/File:Logo_of_Porozumienie_Centrum.svg",
+      "author": "Porozumienie Centrum",
+      "licence": "official",
+      "name": "Porozumienie Centrum",
+      "shape": "square",
+      "background": "#111111",
+      "recolour": "#000000:#ffffff",
+      "refs": {
+        "wikidata": "Q1475388"
+      }
+    },
+    {
+      "id": "party-rnp",
+      "kind": "party",
+      "file_url": "https://rnp.org.pl/wp-content/uploads/2026/04/Logo_RNP_final_300x300.png",
+      "source": "https://rnp.org.pl/",
+      "author": "Ruch Naprawy Polski",
+      "licence": "official",
+      "name": "Ruch Naprawy Polski",
+      "shape": "square",
+      "background": "#1f3556",
+      "refs": {
+        "wikidata": "Q124282650"
+      }
+    },
+    {
+      "id": "party-samoobrona",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/en/1/1e/Samoobrona_Rzeczpospolitej_Polskiej_logo.svg",
+      "source": "https://en.wikipedia.org/wiki/File:Samoobrona_Rzeczpospolitej_Polskiej_logo.svg",
+      "author": "Samoobrona Rzeczpospolitej Polskiej",
+      "licence": "official",
+      "name": "Samoobrona Rzeczpospolitej Polskiej",
+      "shape": "square",
+      "background": "#1f5da8",
+      "refs": {
+        "wikidata": "Q1128266"
+      }
+    },
+    {
+      "id": "party-sld",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Logo_of_the_Democratic_Left_Association.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Democratic_Left_Association.png",
+      "author": "Sojusz Lewicy Demokratycznej",
+      "licence": "official",
+      "name": "Sojusz Lewicy Demokratycznej",
+      "shape": "square",
+      "background": "#e10f1a",
+      "crop": "0.08,0.6,0.84,0.36",
+      "refs": {
+        "wikidata": "Q953174"
+      }
+    },
+    {
+      "id": "party-suwerenna-polska",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Suwerenna_Polska_Logo.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Suwerenna_Polska_Logo.png",
+      "author": "Suwerenna Polska",
+      "licence": "official",
+      "name": "Suwerenna Polska",
+      "shape": "square",
+      "background": "#1d2b4f",
+      "refs": {
+        "wikidata": "Q1337891"
+      }
+    },
+    {
+      "id": "party-trzecia-droga",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Trzecia_Droga_logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Trzecia_Droga_logo.svg",
+      "author": "Trzecia Droga",
+      "licence": "official",
+      "name": "Trzecia Droga",
+      "shape": "square",
+      "background": "#2f4a5f"
+    },
+    {
+      "id": "party-ud",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Unia_demokratyczna_logo.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Unia_demokratyczna_logo.png",
+      "author": "Unia Demokratyczna",
+      "licence": "official",
+      "name": "Unia Demokratyczna",
+      "shape": "square",
+      "background": "#2d3a8c",
+      "refs": {
+        "wikidata": "Q1476149"
+      }
+    },
+    {
+      "id": "party-ued",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Unia_Europejskich_Demokrat%C3%B3w.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Unia_Europejskich_Demokratów.jpg",
+      "author": "Unia Europejskich Demokratów",
+      "licence": "official",
+      "name": "Unia Europejskich Demokratów",
+      "shape": "square",
+      "background": "#0f1c3d",
+      "refs": {
+        "wikidata": "Q28042832"
+      }
+    },
+    {
+      "id": "party-upr",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/UPR_logo_2.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:UPR_logo_2.svg",
+      "author": "Unia Polityki Realnej",
+      "licence": "official",
+      "name": "Unia Polityki Realnej",
+      "shape": "square",
+      "background": "#021c45",
+      "crop": "0.4,0,0.2,0.5",
+      "refs": {
+        "wikidata": "Q1270771"
+      }
+    },
+    {
+      "id": "party-wiosna",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Wiosna3.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Wiosna3.svg",
+      "author": "Wiosna",
+      "licence": "official",
+      "name": "Wiosna",
+      "shape": "square",
+      "background": "#4f2b8b",
+      "recolour": "#4f2b8b:#ffffff",
+      "refs": {
+        "wikidata": "Q61452057"
+      }
+    },
+    {
+      "id": "party-wolnosciowcy",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Wolno%C5%9Bciowcy_03.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Wolnościowcy_03.svg",
+      "author": "Wolnościowcy",
+      "licence": "official",
+      "name": "Wolnościowcy",
+      "shape": "square",
+      "background": "#35134f",
+      "refs": {
+        "wikidata": "Q112094861"
+      }
+    },
+    {
+      "id": "party-us-democratic",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Democratic_Party_%28United_States%29_logo_%28traditional%29.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Democratic_Party_(United_States)_logo_(traditional).svg",
+      "author": "Democratic Party",
+      "licence": "official",
+      "name": "Democratic Party",
+      "shape": "square",
+      "background": "#0f2a6b",
+      "refs": {
+        "wikidata": "Q29552"
+      }
+    },
+    {
+      "id": "party-us-republican",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Republican_Disc.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Republican_Disc.svg",
+      "author": "Republican Party",
+      "licence": "official",
+      "name": "Republican Party",
+      "shape": "square",
+      "background": "#e4202c",
+      "refs": {
+        "wikidata": "Q29468"
+      }
     }
   ]
 }
