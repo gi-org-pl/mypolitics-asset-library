@@ -10,7 +10,9 @@ import {
   squareSvg,
   markShare,
   checkTileFit,
+  framePortrait,
 } from './normalisation.service.ts';
+import type { Face } from '../face/face.service.ts';
 
 const SVG = Buffer.from(
   '<?xml version="1.0"?>\n<!-- comment -->\n<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><title>Flag</title><rect width="300" height="200" fill="#003399"/></svg>',
@@ -89,40 +91,6 @@ describe('normalise', () => {
       }),
       /photo has to be/,
     );
-  });
-
-  it('crops a photo to a 512 px WebP square within 100 KB', async () => {
-    const file = await normalise(await noise(800, 600), {
-      format: 'photo',
-      shape: 'square',
-      removeBackground: false,
-    });
-    const info = await readImageInfo(file.data);
-
-    assert.equal(file.mime, 'image/webp');
-    assert.deepEqual([file.width, file.height], [512, 512]);
-    assert.deepEqual(info, { format: 'webp', width: 512, height: 512 });
-    assert.ok(file.data.length <= 100 * 1024);
-  });
-
-  it('keeps a small photo at its own size', async () => {
-    const file = await normalise(await noise(300, 400), {
-      format: 'photo',
-      shape: 'square',
-      removeBackground: false,
-    });
-
-    assert.deepEqual([file.width, file.height], [300, 300]);
-  });
-
-  it('keeps a Sejm-sized photo of 110x137 at 110 px', async () => {
-    const file = await normalise(await noise(110, 137), {
-      format: 'photo',
-      shape: 'square',
-      removeBackground: false,
-    });
-
-    assert.deepEqual([file.width, file.height], [110, 110]);
   });
 
   it('refuses a photo below the minimum size', async () => {
@@ -560,5 +528,67 @@ describe('squareSvg', () => {
     );
 
     assert.match(svg, /viewBox="3.182 -21.818 113.636 113.636"/);
+  });
+});
+
+function faceAt(x: number, eyes: number, height: number): Face {
+  return {
+    score: 0.9,
+    left: x - height / 2,
+    top: eyes - height * 0.3,
+    width: height,
+    height,
+    rightEye: { x: x - height / 5, y: eyes },
+    leftEye: { x: x + height / 5, y: eyes },
+  };
+}
+
+async function alphaAt(image: Buffer, x: number, y: number): Promise<number> {
+  const { data, info } = await sharp(image)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return data[(y * info.width + x) * 4 + 3] ?? -1;
+}
+
+describe('framePortrait', () => {
+  it('frames the face like an ID photo', async () => {
+    const tile = await framePortrait(await noise(800, 600), false, async () => [
+      faceAt(400, 250, 180),
+    ]);
+
+    assert.deepEqual(
+      [
+        (await sharp(tile).metadata()).width,
+        (await sharp(tile).metadata()).height,
+      ],
+      [400, 400],
+    );
+  });
+
+  it('never enlarges and keeps a tight photo whole by padding it', async () => {
+    const tile = await framePortrait(await noise(110, 137), false, async () => [
+      faceAt(55, 50, 50),
+    ]);
+    const { width, height } = await sharp(tile).metadata();
+
+    assert.deepEqual([width, height], [111, 111]);
+    assert.equal(await alphaAt(tile, 0, 0), 0);
+  });
+
+  it('refuses a photo without a face', async () => {
+    await assert.rejects(
+      framePortrait(await noise(400, 400), false, async () => []),
+      /No face was found/,
+    );
+  });
+
+  it('refuses a face too small for the minimum size', async () => {
+    await assert.rejects(
+      framePortrait(await noise(400, 400), false, async () => [
+        faceAt(200, 200, 30),
+      ]),
+      /face is too small/,
+    );
   });
 });

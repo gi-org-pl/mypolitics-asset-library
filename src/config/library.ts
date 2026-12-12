@@ -26,6 +26,7 @@ export const LIMITS = {
   tileCentreTolerance: 0.03,
   photoSide: 512,
   photoMinSide: 100,
+  portraitWorkSide: 1024,
   logoMinSide: 64,
   idLength: 64,
 } as const;
