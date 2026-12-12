@@ -1,0 +1,21 @@
+export const PUBLIC_BASE_URL = 'https://assets.mypolitics.pl/';
+
+export const LIBRARY_PREFIX = 'assets/library/';
+
+export const MANIFEST_PREFIX = 'assets/library/manifest/';
+
+export const FILE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+
+export const MANIFEST_CACHE_CONTROL = 'public, max-age=300';
+
+export const LIMITS = {
+  downloadBytes: 10 * 1024 * 1024,
+  downloadTimeoutMs: 30_000,
+  logoBytes: 200 * 1024,
+  photoBytes: 100 * 1024,
+  logoMaxSide: 512,
+  photoSide: 512,
+  photoMinSide: 128,
+  logoMinSide: 64,
+  idLength: 64,
+} as const;

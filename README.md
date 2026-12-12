@@ -1,2 +1,236 @@
 # mypolitics-asset-library
-Manifest and upload workflows of the shared library of party logos, photos of politicians and other assets of myPolitics and Sejmownik
+
+The shared library of assets of myPolitics and Sejmownik: party logos, photos of politicians, flags, symbols and
+other pictures that many quizzes reuse. The files are served from `https://assets.mypolitics.pl/assets/library/`;
+this repository holds only their manifest - what each file is, where it comes from and under which licence - and the
+workflows that add files and publish the manifest. No image is ever committed here.
+
+## How it works
+
+1. Someone with write access runs the [`add-asset`](.github/workflows/add-asset.yaml) workflow with the address of a
+   file and its data. The workflow downloads the file, checks it, normalises it, uploads it to the bucket and pushes a
+   branch `asset/<id>` that adds the entry to the manifest.
+2. A person, or Gieniek, opens the pull request of that branch. The [`integrate`](.github/workflows/integrate.yaml)
+   workflow checks the manifest and downloads every added or changed file from `assets.mypolitics.pl` to compare it
+   with its entry.
+3. After the merge, [`publish-manifest`](.github/workflows/publish-manifest.yaml) publishes the manifest to
+   `https://assets.mypolitics.pl/assets/library/manifest/`, where the apps read it.
+
+A file is public as soon as step 1 uploads it, but the apps learn about it only from the published manifest.
+
+## Adding an asset
+
+1. Find the file and the page that states its licence (for Wikimedia Commons: the `File:` page and, on it, the link
+   to the original file). Check that the licence is one of [the licences below](#licences).
+2. Run the workflow: **Actions** > **add-asset** > **Run workflow**, on `main`, or from a terminal:
+
+    ```shell
+    gh workflow run add-asset.yaml -R gi-org-pl/mypolitics-asset-library \
+      -f id=flag-eu -f kind=flag \
+      -f file_url=https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg \
+      -f source=https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg \
+      -f licence=public-domain -f name='Flag of the European Union'
+    ```
+
+    | Input      | What it is                                                                                     |
+    | ---------- | ---------------------------------------------------------------------------------------------- |
+    | `id`       | The kind and lowercase words joined with `-`, such as `party-pis-logo` (see [Ids](#ids))       |
+    | `kind`     | One of [the kinds](#kinds)                                                                     |
+    | `file_url` | `https://` address of the file itself: SVG, PNG, JPEG or WebP, at most 10 MB                   |
+    | `source`   | `https://` page that shows where the file comes from and its licence; `file_url` if left empty |
+    | `author`   | Who to credit; required by the CC BY licences                                                  |
+    | `licence`  | One of [the licences](#licences)                                                               |
+    | `name`     | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)   |
+
+3. Open the run. Its summary shows the uploaded file, the manifest entry and how to open the pull request: a link
+   that opens it on GitHub, or the command for the GitHub CLI:
+
+    ```shell
+    gh pr create -R gi-org-pl/mypolitics-asset-library --base main --head asset/<id> --fill
+    ```
+
+    The workflow cannot open the pull request itself: GitHub Actions may not create pull requests in this
+    organization, and a pull request created by a workflow would not start the checks.
+
+4. Look at the picture, check the entry and merge the pull request after review. The manifest is published within
+   a minute and the apps see it within five more (its cache).
+
+On Discord it is enough to send the file or its link to Gieniek with the id, the source and the licence; Gieniek runs
+the workflow and opens the pull request.
+
+**A run fails** with a message that says what is wrong with the input or the file; fix it and run it again. Running
+it again for the same id replaces the branch `asset/<id>` and so also updates an open pull request.
+
+**Two pull requests change the same kind** and the second one has a conflict after the first is merged: run the
+workflow for the second asset again. It starts from the current `main`.
+
+## Changing and removing an asset
+
+- **A new version of a file** (a party changed its logo): run the workflow with the same id. The new file gets a new
+  key, the entry points to it, and the old file stays in the bucket, so quizzes that use it keep showing it.
+- **Only the data** (a name, the author): run the workflow with the same id and the same file, or edit the entry in a
+  pull request. The file stays the same.
+- **Removing an asset**: remove its entry in a pull request. The file stays in the bucket - quizzes that used it still
+  point to it. If the file itself has to go (for example after a takedown request), ask an admin: the workflow's role
+  cannot delete anything.
+
+## Standards
+
+### Ids
+
+An id is lowercase letters and digits in at least two words joined with `-`, at most 64 characters. The first word is
+the kind: `party-pis-logo`, `person-donald-tusk`, `flag-pl`, `symbol-pistol`. Use the common short name of a party
+or an organisation, and the first name and surname of a person; add a word when two would collide
+(`person-jan-kowalski-1975`). An id never changes once it is merged, because apps may refer to it.
+
+### Names
+
+Every asset has one name, the one the apps show. It is in English, unless it is a proper name, which is written as it
+is spelled in its own language: `Flag of the European Union`, but `Prawo i Sprawiedliwość` and `Donald Tusk`. The
+manifest has no translated names.
+
+### Kinds
+
+| Kind           | What it is                                                                                  | Format |
+| -------------- | ------------------------------------------------------------------------------------------- | ------ |
+| `flag`         | Flag of a country, a region or an international organisation                                | logo   |
+| `organisation` | Logo of an institution, a trade union, a medium or another organisation that is not a party | logo   |
+| `other`        | Any other picture that more than one quiz or app reuses                                     | logo   |
+| `party`        | Logo of a political party or a coalition                                                    | logo   |
+| `person`       | Photo of a politician or another public person                                              | photo  |
+| `symbol`       | Icon of an idea, a value or a topic, such as a pistol or a tree                             | logo   |
+
+Use `other` only when no kind fits. When several `other` assets have something in common, they deserve a kind of
+their own.
+
+A new kind is added in [`src/config/kinds.ts`](src/config/kinds.ts), in the `kind` options of
+[`add-asset.yaml`](.github/workflows/add-asset.yaml), as an empty `manifest/<kind>.json` and in this table; the
+checks fail if the first three differ.
+
+### Files
+
+| Format | Accepted input            | Stored as                                                                                                                                  |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| logo   | SVG, or PNG, JPEG or WebP | SVG optimised with SVGO, at most 200 KB; a raster image as WebP fitted within 512x512 px without enlarging, at most 200 KB; at least 64 px |
+| photo  | PNG, JPEG or WebP         | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is), at most 100 KB; at least 128 px            |
+
+Prefer SVG for logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
+
+Each file is stored as `assets/library/<id>.<hash>.<ext>`, where `<hash>` is the first 8 hexadecimal characters of
+the SHA-256 of the stored file. A key is never overwritten: files are uploaded with `If-None-Match: *` and with
+`Cache-Control: public, max-age=31536000, immutable`. The manifest is the only thing that is overwritten, with
+`Cache-Control: public, max-age=300`. The layout of the whole bucket is described in
+[mypolitics-assets-iac](https://github.com/gi-org-pl/mypolitics-assets-iac#layout-of-the-bucket).
+
+### Licences
+
+Every asset has a source and a licence, and the library takes only what it may publish. When in doubt, do not add
+the file and ask.
+
+| Licence         | When                                                                                                                                                             | Author   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `CC0-1.0`       | The author waived all rights (CC0 1.0)                                                                                                                           | optional |
+| `CC-BY-3.0`     | CC BY 3.0                                                                                                                                                        | required |
+| `CC-BY-4.0`     | CC BY 4.0                                                                                                                                                        | required |
+| `CC-BY-SA-3.0`  | CC BY-SA 3.0                                                                                                                                                     | required |
+| `CC-BY-SA-4.0`  | CC BY-SA 4.0                                                                                                                                                     | required |
+| `official`      | Official documents, materials, signs and symbols, such as flags and the logos of institutions and parties (art. 4 of the Polish Copyright Act); not for `person` | optional |
+| `own-work`      | Made by Generacja Innowacja                                                                                                                                      | optional |
+| `public-domain` | The work is in the public domain, as its source states                                                                                                           | optional |
+
+- **The source** is the page that states the licence, not a search result or another site that copied the file.
+- **Photos of people** need a free licence from their source (on Wikimedia Commons, usually CC BY or CC BY-SA, with
+  the author as the page names them). A photo from a news site, a social network or a search engine is not free.
+- **Apps credit the author** of every asset whose licence requires it; `index.json` says which licences do.
+- Other licences need a decision first; adding one means adding it to
+  [`src/config/licences.ts`](src/config/licences.ts), to the `licence` options of the workflow and to this table.
+
+## Manifest
+
+The apps read `https://assets.mypolitics.pl/assets/library/manifest/index.json` and then the files of the kinds they
+need:
+
+```json
+{
+    "baseUrl": "https://assets.mypolitics.pl/",
+    "commit": "<commit of this repository>",
+    "kinds": {
+        "flag": {
+            "description": "...",
+            "file": "assets/library/manifest/flag.json",
+            "count": 1
+        }
+    },
+    "licences": {
+        "CC-BY-SA-4.0": {
+            "name": "CC BY-SA 4.0",
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "attribution": true
+        }
+    }
+}
+```
+
+Each kind has its own file in [`manifest/`](manifest), sorted by id, with the schema in
+[`manifest.schema.json`](manifest.schema.json) (also published as `manifest/schema.json`):
+
+```json
+{
+    "kind": "flag",
+    "assets": [
+        {
+            "id": "flag-eu",
+            "file": "assets/library/flag-eu.4e0fae68.svg",
+            "mime": "image/svg+xml",
+            "width": 900,
+            "height": 600,
+            "bytes": 661,
+            "name": "Flag of the European Union",
+            "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
+            "licence": "public-domain",
+            "added": "2026-12-12"
+        }
+    ]
+}
+```
+
+The address of a file is `baseUrl` + `file`. A quiz stores that full address, so it never needs the manifest to show
+a picture, and a later version of the asset does not change an existing quiz.
+
+## Checks
+
+The `integrate` workflow runs on every pull request:
+
+- `files`: no CRLF line endings, no file permission changes;
+- `code`: formatting, types and unit tests of the scripts;
+- `manifest`: the schema, sorted and unique ids, the kind in every id, the file key, the licence rules, the canonical
+  JSON form (`npm run validate -- --fix` rewrites it), the workflow options against the configuration, and for every
+  added or changed entry the published file: its type, `Cache-Control`, size, hash and dimensions.
+
+## Where the rest is
+
+- The bucket `mypolitics-assets`, its CloudFront distribution and the bucket policy that lets this repository write
+  under `assets/library/`: [mypolitics-assets-iac](https://github.com/gi-org-pl/mypolitics-assets-iac).
+- The role `mypolitics-asset-library-github-upload`, which the workflows assume through OIDC from the `production`
+  environment: [aws-iac](https://github.com/gi-org-pl/aws-iac).
+- The settings of this repository and its `production` environment, which allows only `main`:
+  [github-iac](https://github.com/gi-org-pl/github-iac).
+
+## Development
+
+```shell
+npm ci
+npm test
+npm run typecheck
+npm run format
+npm run validate
+```
+
+To try the add-asset script without uploading anything, run it with the inputs as environment variables. It writes
+the file to `out/` and the entry to the manifest; discard both afterwards.
+
+```shell
+INPUT_ID=flag-eu INPUT_KIND=flag INPUT_LICENCE=public-domain INPUT_NAME='Flag of the European Union' \
+  INPUT_FILE_URL=https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg \
+  node src/add-asset.ts
+```

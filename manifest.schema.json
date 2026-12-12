@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://assets.mypolitics.pl/assets/library/manifest/schema.json",
+  "title": "Manifest of one kind of assets in the myPolitics asset library",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "assets"],
+  "properties": {
+    "kind": {
+      "description": "The kind of every asset in this file, also the first word of their ids",
+      "type": "string",
+      "pattern": "^[a-z0-9]+$"
+    },
+    "assets": {
+      "description": "The assets, sorted by id",
+      "type": "array",
+      "items": { "$ref": "#/definitions/asset" }
+    }
+  },
+  "definitions": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "file",
+        "mime",
+        "width",
+        "height",
+        "bytes",
+        "name",
+        "source",
+        "licence",
+        "added"
+      ],
+      "properties": {
+        "id": {
+          "description": "Lowercase words joined with \"-\"; the first word is the kind",
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$"
+        },
+        "file": {
+          "description": "Key of the file in the bucket: assets/library/<id>.<first 8 hex characters of its SHA-256>.<ext>",
+          "type": "string",
+          "pattern": "^assets/library/[a-z0-9]+(-[a-z0-9]+)+\\.[0-9a-f]{8}\\.(svg|webp)$"
+        },
+        "mime": {
+          "type": "string",
+          "enum": ["image/svg+xml", "image/webp"]
+        },
+        "width": {
+          "description": "Width in pixels (for SVG, of its own size or view box)",
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "description": "Height in pixels (for SVG, of its own size or view box)",
+          "type": "integer",
+          "minimum": 1
+        },
+        "bytes": {
+          "description": "Size of the file",
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "description": "Name shown in the apps, in English unless it is a proper name, such as the name of a party or a person",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "source": {
+          "description": "Page that shows where the file comes from and under which licence",
+          "type": "string",
+          "pattern": "^https://\\S+$"
+        },
+        "author": {
+          "description": "Author to credit; required by licences with attribution",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "licence": {
+          "description": "Id of the licence, as listed in index.json",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.-]+$"
+        },
+        "added": {
+          "description": "Date the asset was added, YYYY-MM-DD",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+name: integrate
+
+on:
+  pull_request:
+
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 'Check for CRLF line endings'
+        uses: gi-org-pl/check-crlf-action@464995c09f1659cd4b0f7e2bf7234994f0fd705e # v1.0.2
+      - name: 'Check for file permission changes'
+        uses: gi-org-pl/check-file-permissions-action@1cec1b07fa817da3da98bd2da20992365d6b4da6 # v1.0.0
+  code:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: 'Install dependencies'
+        run: 'npm ci'
+      - name: 'Run code formatting check'
+        run: 'npm run format'
+      - name: 'Run type check'
+        run: 'npm run typecheck'
+      - name: 'Run unit tests'
+        run: 'npm test'
+  manifest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: 'Install dependencies'
+        run: 'npm ci'
+      - name: 'Validate the manifest and the published files it adds or changes'
+        run: 'node src/validate.ts --remote --base "origin/$BASE_REF"'
+        env:
+          BASE_REF: ${{ github.base_ref }}

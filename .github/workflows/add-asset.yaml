@@ -1,0 +1,142 @@
+name: add-asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: 'Id: the kind and lowercase words joined with "-", such as party-pis-logo'
+        required: true
+        type: string
+      kind:
+        description: 'Kind of the asset (see README)'
+        required: true
+        type: choice
+        options:
+          - flag
+          - organisation
+          - other
+          - party
+          - person
+          - symbol
+      file_url:
+        description: 'https:// address of the file itself (SVG, PNG, JPEG or WebP)'
+        required: true
+        type: string
+      source:
+        description: 'https:// page that shows where the file comes from and its licence (the file address if empty)'
+        required: false
+        type: string
+      author:
+        description: 'Author to credit (required by CC BY licences)'
+        required: false
+        type: string
+      licence:
+        description: 'Licence (see README)'
+        required: true
+        type: choice
+        options:
+          - CC0-1.0
+          - CC-BY-3.0
+          - CC-BY-4.0
+          - CC-BY-SA-3.0
+          - CC-BY-SA-4.0
+          - official
+          - own-work
+          - public-domain
+      name:
+        description: 'Name shown in the apps: in English, or a proper name as it is spelled (Prawo i Sprawiedliwość)'
+        required: true
+        type: string
+
+concurrency:
+  group: add-asset-${{ inputs.id }}
+
+env:
+  AWS_REGION: eu-central-1
+  BUCKET: mypolitics-assets
+  ROLE: arn:aws:iam::905418349549:role/mypolitics-asset-library-github-upload
+
+jobs:
+  add:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: 'Install dependencies'
+        run: 'npm ci'
+      - name: 'Download, check and normalise the file, and add it to the manifest'
+        id: asset
+        run: 'node src/add-asset.ts'
+        env:
+          INPUT_ID: ${{ inputs.id }}
+          INPUT_KIND: ${{ inputs.kind }}
+          INPUT_FILE_URL: ${{ inputs.file_url }}
+          INPUT_SOURCE: ${{ inputs.source }}
+          INPUT_AUTHOR: ${{ inputs.author }}
+          INPUT_LICENCE: ${{ inputs.licence }}
+          INPUT_NAME: ${{ inputs.name }}
+      - name: 'Configure AWS credentials'
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: 'Upload the file'
+        env:
+          KEY: ${{ steps.asset.outputs.key }}
+          FILE: ${{ steps.asset.outputs.path }}
+          MIME: ${{ steps.asset.outputs.mime }}
+        run: |
+          if output=$(aws s3api put-object --bucket "$BUCKET" --key "$KEY" --body "$FILE" \
+            --content-type "$MIME" --cache-control 'public, max-age=31536000, immutable' \
+            --if-none-match '*' 2>&1); then
+            echo "Uploaded $KEY."
+          elif grep -q 'PreconditionFailed' <<<"$output"; then
+            echo "$KEY is already in the bucket. Its name holds the hash of its content, so it is the same file."
+          else
+            echo "$output" >&2
+            exit 1
+          fi
+      - name: 'Push the manifest change to its branch'
+        env:
+          BRANCH: asset/${{ inputs.id }}
+          MANIFEST: ${{ steps.asset.outputs.manifest }}
+          MESSAGE: ${{ steps.asset.outputs.commit-message }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "$BRANCH"
+          git add -- "$MANIFEST"
+          git commit --file - <<<"$MESSAGE"
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push --force \
+            "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+      - name: 'Show how to open the pull request'
+        env:
+          BRANCH: asset/${{ inputs.id }}
+        run: |
+          {
+            echo '### Next step'
+            echo
+            echo "The branch \`$BRANCH\` is pushed. Open its pull request on GitHub:"
+            echo "https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+            echo
+            echo 'or with the GitHub CLI:'
+            echo
+            echo '```shell'
+            echo "gh pr create -R $GITHUB_REPOSITORY --base main --head $BRANCH --fill"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
