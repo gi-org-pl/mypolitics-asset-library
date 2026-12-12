@@ -212,8 +212,8 @@
     {
       "id": "party-kkp",
       "kind": "party",
-      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/d0c09bc52378c1a4360171c4015f1f7c87c8f7bb/sources/edited/kkp.png",
-      "source": "https://konfederacjakoronypolskiej.pl/",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Confederation_of_the_Polish_Crown_logo.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Confederation_of_the_Polish_Crown_logo.png",
       "author": "Konfederacja Korony Polskiej",
       "licence": "official",
       "name": "Konfederacja Korony Polskiej",
@@ -221,7 +221,8 @@
       "background": "#0b1f3a",
       "refs": {
         "wikidata": "Q80578532"
-      }
+      },
+      "crop": "0.085,0.12,0.15,0.8"
     },
     {
       "id": "party-po",
@@ -342,14 +343,13 @@
     {
       "id": "party-kpp",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Communist_party_of_Poland_%282002%29.png",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/16d79f0fc28f25810e7265c0c054626a395e4781/sources/edited/kpp.png",
       "source": "https://commons.wikimedia.org/wiki/File:Communist_party_of_Poland_(2002).png",
       "author": "Komunistyczna Partia Polski",
       "licence": "official",
       "name": "Komunistyczna Partia Polski",
       "shape": "square",
       "background": "#d7261e",
-      "crop": "0.15,0.2,0.42,0.65",
       "refs": {
         "wikidata": "Q2080724"
       }
