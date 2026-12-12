@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { Ajv } from 'ajv';
 import { parse } from 'yaml';
-import { isKindName, KINDS } from '../../config/kinds.ts';
+import {
+  DEFAULT_OPTION,
+  isKindName,
+  KINDS,
+  SHAPES,
+} from '../../config/kinds.ts';
 import { isLicenceId, LICENCES } from '../../config/licences.ts';
 import { LIBRARY_PREFIX, LIMITS } from '../../config/library.ts';
 import type { Asset, ManifestFile } from '../../types/asset.ts';
@@ -80,10 +85,8 @@ export function validateAsset(asset: Asset, kind: string): string[] {
       if (asset.mime !== 'image/webp') {
         errors.push(`${prefix} a photo has to be a WebP file.`);
       }
-      if (asset.width !== asset.height || asset.width > LIMITS.photoSide) {
-        errors.push(
-          `${prefix} a photo has to be square and at most ${LIMITS.photoSide} px.`,
-        );
+      if (Math.max(asset.width, asset.height) > LIMITS.photoSide) {
+        errors.push(`${prefix} a photo is at most ${LIMITS.photoSide} px.`);
       }
       if (asset.bytes > LIMITS.photoBytes) {
         errors.push(
@@ -96,7 +99,7 @@ export function validateAsset(asset: Asset, kind: string): string[] {
         Math.max(asset.width, asset.height) > LIMITS.logoMaxSide
       ) {
         errors.push(
-          `${prefix} a raster logo is at most ${LIMITS.logoMaxSide} px on its longer side.`,
+          `${prefix} a raster logo is at most ${LIMITS.logoMaxSide} px.`,
         );
       }
       if (asset.bytes > LIMITS.logoBytes) {
@@ -209,6 +212,8 @@ export function validateWorkflowOptions(workflowText: string): string[] {
   const expected: Record<string, string[]> = {
     kind: Object.keys(KINDS),
     licence: Object.keys(LICENCES),
+    shape: [DEFAULT_OPTION, ...SHAPES],
+    remove_background: [DEFAULT_OPTION, 'true', 'false'],
   };
 
   for (const [input, values] of Object.entries(expected)) {

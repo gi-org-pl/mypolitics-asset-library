@@ -86,6 +86,18 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9.-]+$"
         },
+        "refs": {
+          "description": "Ids of the same thing in other systems, by system, such as { \"sejm\": \"10/123\" } for the 123rd MP of the 10th term of the Sejm",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^\\S+$"
+          }
+        },
         "added": {
           "description": "Date the asset was added, YYYY-MM-DD",
           "type": "string",

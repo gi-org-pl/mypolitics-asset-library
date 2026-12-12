@@ -32,21 +32,24 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
       -f licence=public-domain -f name='Flag of the European Union'
     ```
 
-    | Input      | What it is                                                                                     |
-    | ---------- | ---------------------------------------------------------------------------------------------- |
-    | `id`       | The kind and lowercase words joined with `-`, such as `party-pis-logo` (see [Ids](#ids))       |
-    | `kind`     | One of [the kinds](#kinds)                                                                     |
-    | `file_url` | `https://` address of the file itself: SVG, PNG, JPEG or WebP, at most 10 MB                   |
-    | `source`   | `https://` page that shows where the file comes from and its licence; `file_url` if left empty |
-    | `author`   | Who to credit; required by the CC BY licences                                                  |
-    | `licence`  | One of [the licences](#licences)                                                               |
-    | `name`     | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)   |
+    | Input               | What it is                                                                                        |
+    | ------------------- | ------------------------------------------------------------------------------------------------- |
+    | `id`                | The kind and lowercase words joined with `-`, such as `party-pis-logo` (see [Ids](#ids))          |
+    | `kind`              | One of [the kinds](#kinds)                                                                        |
+    | `file_url`          | `https://` address of the file itself: SVG, PNG, JPEG or WebP, at most 10 MB                      |
+    | `source`            | `https://` page that shows where the file comes from and its licence; `file_url` if left empty    |
+    | `author`            | Who to credit; required by the CC BY licences                                                     |
+    | `licence`           | One of [the licences](#licences)                                                                  |
+    | `name`              | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)      |
+    | `shape`             | `original`, `square` or `default`, the default of the kind (see [Files](#files))                  |
+    | `remove_background` | `true`, `false` or `default` (`true` for `person`), photos only (see [Backgrounds](#backgrounds)) |
+    | `refs`              | Ids of the same thing in other systems, optional (see [References](#references))                  |
 
 3. Open the run. Its summary shows the uploaded file, the manifest entry and how to open the pull request: a link
    that opens it on GitHub, or the command for the GitHub CLI:
 
     ```shell
-    gh pr create -R gi-org-pl/mypolitics-asset-library --base main --head asset/<id> --fill
+    gh pr create -R gi-org-pl/mypolitics-asset-library --base main --head asset/<id>       --title 'feat: Add <id> to the asset library' --body 'Added by <address of the run>'
     ```
 
     The workflow cannot open the pull request itself: GitHub Actions may not create pull requests in this
@@ -60,6 +63,45 @@ the workflow and opens the pull request.
 
 **A run fails** with a message that says what is wrong with the input or the file; fix it and run it again. Running
 it again for the same id replaces the branch `asset/<id>` and so also updates an open pull request.
+
+## Adding many assets
+
+For more than a few assets, the [`add-assets`](.github/workflows/add-assets.yaml) workflow takes a list:
+
+1. Push a branch with the list, such as `batch/parties` with `batches/parties.json`:
+
+    ```json
+    {
+        "assets": [
+            {
+                "id": "party-razem",
+                "kind": "party",
+                "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Razem.png",
+                "source": "https://commons.wikimedia.org/wiki/File:Razem.png",
+                "author": "Partia Razem",
+                "licence": "official",
+                "name": "Partia Razem",
+                "shape": "square",
+                "refs": { "wikidata": "Q21006495" }
+            }
+        ]
+    }
+    ```
+
+    The fields are the inputs of `add-asset`; `source`, `author`, `shape`, `remove_background` and `refs` are optional.
+
+2. Run **add-assets** on `main` with the branch, the path of the list and a name for the batch:
+
+    ```shell
+    gh workflow run add-assets.yaml -R gi-org-pl/mypolitics-asset-library       -f list_branch=batch/parties -f list_path=batches/parties.json -f batch=parties
+    ```
+
+3. Every asset goes through the same checks as with `add-asset`. The run uploads the files that pass, pushes one
+   branch per kind, `assets/<batch>-<kind>`, and its summary lists every asset with its result and the command that
+   opens the pull request of each branch. An asset that fails does not stop the others; the run is marked as failed
+   and the summary says why. Entries that are already in the library with the same file and data are skipped.
+
+4. Delete the branch with the list once the pull requests are merged.
 
 **Two pull requests change the same kind** and the second one has a conflict after the first is merged: run the
 workflow for the second asset again. It starts from the current `main`.
@@ -89,16 +131,28 @@ Every asset has one name, the one the apps show. It is in English, unless it is 
 is spelled in its own language: `Flag of the European Union`, but `Prawo i Sprawiedliwość` and `Donald Tusk`. The
 manifest has no translated names.
 
+### References
+
+`refs` links an asset to the same thing in other systems, so that an app can find it by its own id: the 123rd MP of
+the 10th term of the Sejm is `"refs": { "sejm": "10/123" }`, a party on Wikidata is `"refs": { "wikidata": "Q156874" }`.
+The keys are lowercase system names and the values ids without spaces; a new system needs no change in this
+repository. In the workflow input they are written as `sejm=10/123,wikidata=Q42`.
+
+| System     | Id                                                           |
+| ---------- | ------------------------------------------------------------ |
+| `sejm`     | `<term>/<MP id>` of the [Sejm API](https://api.sejm.gov.pl/) |
+| `wikidata` | The Wikidata item, such as `Q156874`                         |
+
 ### Kinds
 
-| Kind           | What it is                                                                                  | Format |
-| -------------- | ------------------------------------------------------------------------------------------- | ------ |
-| `flag`         | Flag of a country, a region or an international organisation                                | logo   |
-| `organisation` | Logo of an institution, a trade union, a medium or another organisation that is not a party | logo   |
-| `other`        | Any other picture that more than one quiz or app reuses                                     | logo   |
-| `party`        | Logo of a political party or a coalition                                                    | logo   |
-| `person`       | Photo of a politician or another public person                                              | photo  |
-| `symbol`       | Icon of an idea, a value or a topic, such as a pistol or a tree                             | logo   |
+| Kind           | What it is                                                                                  | Format | Default shape |
+| -------------- | ------------------------------------------------------------------------------------------- | ------ | ------------- |
+| `flag`         | Flag of a country, a region or an international organisation                                | logo   | `original`    |
+| `organisation` | Logo of an institution, a trade union, a medium or another organisation that is not a party | logo   | `square`      |
+| `other`        | Any other picture that more than one quiz or app reuses                                     | logo   | `original`    |
+| `party`        | Logo of a political party or a coalition                                                    | logo   | `square`      |
+| `person`       | Photo of a politician or another public person, without its background                      | photo  | `square`      |
+| `symbol`       | Icon of an idea, a value or a topic, such as a pistol or a tree                             | logo   | `original`    |
 
 Use `other` only when no kind fits. When several `other` assets have something in common, they deserve a kind of
 their own.
@@ -109,12 +163,32 @@ checks fail if the first three differ.
 
 ### Files
 
-| Format | Accepted input            | Stored as                                                                                                                                  |
-| ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| logo   | SVG, or PNG, JPEG or WebP | SVG optimised with SVGO, at most 200 KB; a raster image as WebP fitted within 512x512 px without enlarging, at most 200 KB; at least 64 px |
-| photo  | PNG, JPEG or WebP         | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is), at most 100 KB; at least 128 px            |
+Every file is normalised by its format and its shape. The shape is chosen per asset (`shape` in the workflow and in
+a batch list); `default` takes the default of the kind from [the table above](#kinds).
 
-Prefer SVG for logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
+| Format | Accepted input            | `original`                                                                                  | `square`                                                                                                                                                               |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| logo   | SVG, or PNG, JPEG or WebP | An SVG optimised with SVGO; a raster image as WebP fitted within 512x512 px, never enlarged | The whole logo centred on a transparent square with a margin of 6% on each side: an SVG gets a square view box, a raster image becomes a WebP square of at most 512 px |
+| photo  | PNG, JPEG or WebP         | WebP, the whole photo fitted within 512x512 px, never enlarged                              | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is)                                                                         |
+
+Logos are at most 200 KB and at least 64 px on their longer side; photos at most 100 KB and at least 128 px on their
+shorter side. A logo is never cropped, because its text would be cut; when a party or an organisation has a square
+mark of its own that it uses alone (an avatar, a favicon), that mark can be added as the asset instead. Prefer SVG for
+logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
+
+### Backgrounds
+
+The background of a photo of a person is removed by default, so the apps can put the person on any colour. The model
+is [MODNet](https://github.com/ZHKKKe/MODNet) (Apache 2.0, the ONNX build
+[`Xenova/modnet`](https://huggingface.co/Xenova/modnet) at a fixed revision), run with
+[Transformers.js](https://github.com/huggingface/transformers.js) (Apache 2.0) inside the workflow; the model is
+downloaded from Hugging Face once and cached. The result is a WebP with transparency. A run fails when less than 5% or
+more than 95% of the photo is left, which means the model did not find a person; run it again with
+`remove_background=false`, or for a bad cut that passes, do the same and replace the asset.
+
+A photo without its background is a changed work. Remove the background only when the licence allows changes: CC0,
+the public domain and CC BY allow it with the author credited, CC BY-SA too, and the result stays under the same
+licence. Licences that forbid changes (ND) are not accepted at all.
 
 Each file is stored as `assets/library/<id>.<hash>.<ext>`, where `<hash>` is the first 8 hexadecimal characters of
 the SHA-256 of the stored file. A key is never overwritten: files are uploaded with `If-None-Match: *` and with
@@ -188,6 +262,7 @@ Each kind has its own file in [`manifest/`](manifest), sorted by id, with the sc
             "name": "Flag of the European Union",
             "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
             "licence": "public-domain",
+            "refs": { "wikidata": "Q458" },
             "added": "2026-12-12"
         }
     ]

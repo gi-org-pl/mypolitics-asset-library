@@ -18,7 +18,7 @@ function asset(overrides: Partial<Asset> = {}): Asset {
     id: 'flag-eu',
     file: 'assets/library/flag-eu.0123abcd.svg',
     mime: 'image/svg+xml',
-    width: 810,
+    width: 540,
     height: 540,
     bytes: 1200,
     name: 'Flag of the European Union',
@@ -172,7 +172,7 @@ describe('validateAsset', () => {
     ]);
   });
 
-  it('requires a photo to be a square WebP', () => {
+  it('requires a photo to be a WebP file', () => {
     const errors = validateAsset(
       asset({
         id: 'person-jan-kowalski',
@@ -182,7 +182,17 @@ describe('validateAsset', () => {
     );
 
     assert.ok(errors.some((error) => error.includes('WebP')));
-    assert.ok(errors.some((error) => error.includes('square')));
+  });
+
+  it('accepts assets that are not square', () => {
+    assert.deepEqual(validateAsset(asset({ width: 810 }), 'flag'), []);
+  });
+
+  it('accepts references to other systems', () => {
+    assert.deepEqual(
+      validateAsset(asset({ refs: { sejm: '10/123' } }), 'flag'),
+      [],
+    );
   });
 });
 
@@ -201,6 +211,6 @@ describe('validateWorkflowOptions', () => {
       'on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        options: [flag]\n',
     );
 
-    assert.equal(errors.length, 2);
+    assert.equal(errors.length, 4);
   });
 });

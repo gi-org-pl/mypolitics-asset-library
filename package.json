@@ -14,7 +14,12 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write ."
   },
+  "allowScripts": {
+    "onnxruntime-node": false,
+    "protobufjs": false
+  },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "ajv": "^8.20.0",
     "sharp": "^0.35.6",
     "svgo": "^4.1.0",
