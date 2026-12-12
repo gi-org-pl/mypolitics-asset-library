@@ -33,6 +33,8 @@ function readRequest(): AssetRequest {
     removeBackground: value('REMOVE_BACKGROUND'),
     background: value('BACKGROUND'),
     crop: value('CROP'),
+    padding: value('PADDING'),
+    recolour: value('RECOLOUR'),
     refs: parseRefs(value('REFS')),
   };
 }

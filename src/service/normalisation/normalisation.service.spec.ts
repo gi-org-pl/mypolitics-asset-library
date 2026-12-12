@@ -6,7 +6,9 @@ import {
   findUnsafeSvgContent,
   normalise,
   readImageInfo,
+  recolourSvg,
   squareSvg,
+  tilePaddingFor,
 } from './normalisation.service.ts';
 
 const SVG = Buffer.from(
@@ -280,6 +282,112 @@ describe('normalise with a background and a crop', () => {
       }),
       /Only a square logo/,
     );
+  });
+});
+
+describe('recolourSvg', () => {
+  it('changes the listed colours and leaves the others', () => {
+    assert.equal(
+      recolourSvg(
+        '<svg><path fill="#263778"/><path style="fill:#E51C3E"/><path fill="url(#g)"/></svg>',
+        [{ from: '#263778', to: '#ffffff' }],
+      ),
+      '<svg><path fill="#ffffff"/><path style="fill:#E51C3E"/><path fill="url(#g)"/></svg>',
+    );
+  });
+
+  it('paints every colour and the default fill with *', () => {
+    assert.equal(
+      recolourSvg('<svg fill="#000"><path fill="#c11f20"/><path/></svg>', [
+        { from: '*', to: '#ffffff' },
+      ]),
+      '<svg fill="#ffffff"><path fill="#ffffff"/><path/></svg>',
+    );
+  });
+});
+
+describe('recolourSvg with black', () => {
+  it('also changes the default fill, which is black', () => {
+    assert.equal(
+      recolourSvg('<svg><path/></svg>', [{ from: '#000000', to: '#ffffff' }]),
+      '<svg fill="#ffffff"><path/></svg>',
+    );
+  });
+});
+
+describe('tilePaddingFor', () => {
+  it('keeps the corners of the mark inside a circle', () => {
+    assert.equal(tilePaddingFor(100, 100), 0.203);
+    assert.equal(tilePaddingFor(400, 100), 0.093);
+    assert.equal(tilePaddingFor(100, 400), 0.093);
+  });
+});
+
+describe('tiles', () => {
+  it('trims the empty space around a raster mark before centring it', async () => {
+    const mark = await sharp({
+      create: {
+        width: 400,
+        height: 400,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([
+        {
+          input: await plain(100, 100),
+          left: 0,
+          top: 0,
+        },
+      ])
+      .png()
+      .toBuffer();
+    const file = await normalise(mark, {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+      background: '#003399',
+    });
+
+    assert.deepEqual([file.width, file.height], [168, 168]);
+  });
+
+  it('paints a transparent raster mark in one colour', async () => {
+    const mark = await sharp({
+      create: {
+        width: 100,
+        height: 100,
+        channels: 4,
+        background: { r: 200, g: 0, b: 0, alpha: 1 },
+      },
+    })
+      .extend({
+        top: 10,
+        bottom: 10,
+        left: 10,
+        right: 10,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png()
+      .toBuffer();
+    const file = await normalise(mark, {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+      background: '#003399',
+      recolour: [{ from: '*', to: '#ffffff' }],
+    });
+    const centre = await sharp(file.data)
+      .extract({
+        left: Math.floor(file.width / 2),
+        top: Math.floor(file.height / 2),
+        width: 1,
+        height: 1,
+      })
+      .raw()
+      .toBuffer();
+
+    assert.deepEqual([...centre].slice(0, 3), [255, 255, 255]);
   });
 });
 

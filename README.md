@@ -45,6 +45,8 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
     | `remove_background` | `true`, `false` or `default` (`true` for `person`), photos only (see [Backgrounds](#backgrounds))                         |
     | `background`        | Colour `#rrggbb` of the square behind a `square` logo; required for `party` (see [Logos on a colour](#logos-on-a-colour)) |
     | `crop`              | Part of the file to keep, `left,top,width,height` as fractions, such as `0,0,0.3,1` for the mark at the left of a logo    |
+    | `padding`           | Margin of a logo on a colour, a fraction of the side from 0 to 0.4; by default the logo is sized to fit a circle          |
+    | `recolour`          | Colours to change, `#rrggbb:#rrggbb` pairs separated by commas, or `*:#ffffff` for the whole logo                         |
     | `refs`              | Ids of the same thing in other systems, optional (see [References](#references))                                          |
 
 3. Open the run. Its summary shows the uploaded file, the manifest entry and how to open the pull request: a link
@@ -92,8 +94,8 @@ For more than a few assets, the [`add-assets`](.github/workflows/add-assets.yaml
     }
     ```
 
-    The fields are the inputs of `add-asset`; `source`, `author`, `shape`, `remove_background`, `background`, `crop`
-    and `refs` are optional (`crop` may also be an array of four numbers).
+    The fields are the inputs of `add-asset`; `source`, `author`, `shape`, `remove_background`, `background`, `crop`,
+    `padding`, `recolour` and `refs` are optional (`crop` may also be an array of four numbers, `padding` a number).
 
 2. Run **add-assets** on `main` with the branch, the path of the list and a name for the batch:
 
@@ -183,17 +185,31 @@ SVG are refused.
 
 ### Logos on a colour
 
-A `square` logo with a `background` becomes a tile: a full square of that colour with the logo centred on it and a
-margin of 16% on each side, like the square logo of Partia Razem. An SVG keeps its drawing inside the tile; a raster
-logo becomes an opaque WebP. The manifest keeps the colour in `background`, and the check of a pull request renders
-the file and compares its corners with it.
+A `square` logo with a `background` becomes a tile: a full square of that colour with the logo centred on it, like
+the square logo of Partia Razem. The empty space around the logo in its file is cut away first (transparent space, or
+a plain background the file already has), so the logo is centred by what is drawn. The logo is then sized so that
+its corners stay inside a circle of 84% of the side, because the apps show these tiles in circles: a square signet
+takes about 60% of the side, a wide wordmark up to 84% of the width. `padding` (a fraction of the side, 0 to 0.4)
+overrides that for one asset. An SVG keeps its drawing inside the tile; a raster logo becomes an opaque WebP. The
+manifest keeps the colour in `background`, and the check of a pull request renders the file and compares its corners
+with it.
 
-**Party logos are always tiles of their signet**: the mark without the name written out (the heart of Koalicja
-Obywatelska, the clover of PSL), on a colour of the party. Take the signet from a file the party itself publishes or
-from Wikimedia Commons, as a separate file or as a `crop` of the full logo; never draw or recolour it. When a party has
-no signet, only a wordmark, use its own square avatar if a source allows it, or leave the party out and say why in the
-pull request. The colour comes from the party's own logo: a colour that the signet stands out on, white when none
-does.
+`recolour` changes colours of the logo, so a mark can be shown in the light version that parties use on their own
+colour: `#263778:#ffffff` changes one colour of an SVG (`#000000` also covers parts with no colour set, which are
+black), `*:#ffffff` paints the whole logo in one colour, also a raster logo with a transparent background.
+
+**Party logos are always tiles of their mark** on a colour of the party:
+
+- The mark is the signet (the heart of Koalicja Obywatelska, the crown of Nowa Nadzieja), or the short wordmark where
+  that is the party's mark itself (`razem`, `LEWICA`, `PSL`), never the full name written out next to it. Take it from
+  a file the party publishes on its own site or from Wikimedia Commons, as a separate file or as a `crop` of the full
+  logo. Do not draw it; change its colours only to the light version on the party colour, as the party does on its
+  own avatars.
+- The background is never white: it is the main colour of the party, or a second colour of its logo where the mark
+  would not stand out on the main one.
+- Check the source: a site with the party's name in its address is not always the party's.
+- A party with no usable mark is left out, and the pull request says why.
+- Before the pull request, look at all the tiles in circles side by side; the marks should look about equally large.
 
 ### Backgrounds
 
