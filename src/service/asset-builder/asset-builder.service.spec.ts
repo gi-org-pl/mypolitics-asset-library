@@ -27,7 +27,7 @@ function request(overrides: Partial<AssetRequest> = {}): AssetRequest {
     name: 'Example party',
     shape: 'square',
     removeBackground: 'default',
-    background: '#C00000',
+    background: '#003399',
     whiteBackground: '',
     padding: '',
     crop: '',
@@ -137,8 +137,8 @@ describe('buildAsset', () => {
       asset.file,
       /^assets\/library\/party-example\.[0-9a-f]{8}\.svg$/,
     );
-    assert.deepEqual([asset.width, asset.height], [80, 80]);
-    assert.equal(asset.background, '#c00000');
+    assert.deepEqual([asset.width, asset.height], [92, 92]);
+    assert.equal(asset.background, '#003399');
     assert.equal(asset.bytes, data.length);
     assert.deepEqual(asset.refs, { wikidata: 'Q1' });
     assert.equal(asset.added, '2026-12-12');

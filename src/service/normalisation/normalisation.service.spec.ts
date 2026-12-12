@@ -8,7 +8,8 @@ import {
   readImageInfo,
   recolourSvg,
   squareSvg,
-  tilePaddingFor,
+  markShare,
+  checkTileFit,
 } from './normalisation.service.ts';
 
 const SVG = Buffer.from(
@@ -325,11 +326,51 @@ describe('recolourSvg with black', () => {
   });
 });
 
-describe('tilePaddingFor', () => {
-  it('keeps the corners of the mark inside a circle', () => {
-    assert.equal(tilePaddingFor(100, 100), 0.203);
-    assert.equal(tilePaddingFor(400, 100), 0.093);
-    assert.equal(tilePaddingFor(100, 400), 0.093);
+describe('markShare and checkTileFit', () => {
+  it('sizes a mark so that all of it stays inside the circle', async () => {
+    const square = await sharp({
+      create: { width: 100, height: 100, channels: 4, background: '#000000' },
+    })
+      .png()
+      .toBuffer();
+    const wide = await sharp({
+      create: { width: 400, height: 40, channels: 4, background: '#000000' },
+    })
+      .png()
+      .toBuffer();
+
+    assert.ok(Math.abs((await markShare(square)) - 0.566) < 0.01);
+    assert.ok(Math.abs((await markShare(wide)) - 0.65) < 0.01);
+  });
+
+  it('reports a logo that leaves the circle or the centre', async () => {
+    const tile = await sharp({
+      create: { width: 400, height: 400, channels: 3, background: '#123456' },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: {
+              width: 200,
+              height: 200,
+              channels: 3,
+              background: '#ffffff',
+            },
+          })
+            .png()
+            .toBuffer(),
+          left: 190,
+          top: 190,
+        },
+      ])
+      .png()
+      .toBuffer();
+
+    const errors = await checkTileFit(tile, '#123456');
+
+    assert.equal(errors.length, 2);
+    assert.match(errors[0] ?? '', /outside the circle/);
+    assert.match(errors[1] ?? '', /off the centre/);
   });
 });
 
@@ -359,7 +400,7 @@ describe('tiles', () => {
       background: '#003399',
     });
 
-    assert.deepEqual([file.width, file.height], [168, 168]);
+    assert.deepEqual([file.width, file.height], [175, 175]);
   });
 
   it('paints a transparent raster mark in one colour', async () => {

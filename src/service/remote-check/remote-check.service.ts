@@ -3,6 +3,7 @@ import { FILE_CACHE_CONTROL, PUBLIC_BASE_URL } from '../../config/library.ts';
 import { fetchFile, type FetchedFile } from '../../infra/http/http.client.ts';
 import type { Asset } from '../../types/asset.ts';
 import {
+  checkTileFit,
   contentHash,
   findUnsafeSvgContent,
   readImageInfo,
@@ -132,6 +133,20 @@ export async function checkPublishedAsset(
     } catch (error) {
       errors.push(
         `${prefix} could not be rendered (${(error as Error).message}).`,
+      );
+    }
+  }
+
+  if (asset.background) {
+    try {
+      errors.push(
+        ...(await checkTileFit(fetched.data, asset.background)).map(
+          (error) => `${prefix}: ${error}.`,
+        ),
+      );
+    } catch (error) {
+      errors.push(
+        `${prefix} could not be checked (${(error as Error).message}).`,
       );
     }
   }

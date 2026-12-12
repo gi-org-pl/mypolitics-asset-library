@@ -81,7 +81,7 @@ describe('checkPublishedAsset', () => {
       format: 'logo',
       shape: 'square',
       removeBackground: false,
-      background: '#003399',
+      background: '#123456',
     });
     const asset: Asset = {
       id: 'party-test',
@@ -93,7 +93,7 @@ describe('checkPublishedAsset', () => {
       name: 'Test',
       source: 'https://example.com/',
       licence: 'official',
-      background: '#003399',
+      background: '#123456',
       added: '2026-12-12',
     };
     const served: FetchedFile = {
@@ -110,7 +110,7 @@ describe('checkPublishedAsset', () => {
           async () => served,
         )
       ).length,
-      1,
+      2,
     );
   });
 
