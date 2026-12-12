@@ -629,6 +629,95 @@
       "refs": {
         "wikidata": "Q29468"
       }
+    },
+    {
+      "id": "party-federacja-dla-rzeczypospolitej",
+      "kind": "party",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/federacja-dla-rzeczypospolitej.png",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/federacja-dla-rzeczypospolitej.png",
+      "author": "Federacja dla Rzeczypospolitej",
+      "licence": "official",
+      "name": "Federacja dla Rzeczypospolitej",
+      "shape": "square",
+      "background": "#0e2141",
+      "crop": "0.27,0.2,0.46,0.58",
+      "refs": {
+        "wikidata": "Q94518282"
+      }
+    },
+    {
+      "id": "party-libertarianie",
+      "kind": "party",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/libertarianie.png",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/libertarianie.png",
+      "author": "Partia Libertarianie",
+      "licence": "official",
+      "name": "Partia Libertarianie",
+      "shape": "square",
+      "background": "#4d2965",
+      "crop": "0.08,0.22,0.84,0.56"
+    },
+    {
+      "id": "party-mozemy",
+      "kind": "party",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/mozemy.png",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/mozemy.png",
+      "author": "Możemy!",
+      "licence": "official",
+      "name": "Możemy!",
+      "shape": "square",
+      "background": "#ffcc33",
+      "crop": "0.15,0.12,0.73,0.52"
+    },
+    {
+      "id": "party-partia-x",
+      "kind": "party",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/partia-x.png",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/partia-x.png",
+      "author": "Partia „X”",
+      "licence": "official",
+      "name": "Partia „X”",
+      "shape": "square",
+      "background": "#111111",
+      "refs": {
+        "wikidata": "Q11813084"
+      }
+    },
+    {
+      "id": "party-ruch-bialo-czerwoni",
+      "kind": "party",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/ruch-bialo-czerwoni.png",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/ruch-bialo-czerwoni.png",
+      "author": "Ruch Biało-Czerwoni",
+      "licence": "official",
+      "name": "Ruch Biało-Czerwoni",
+      "shape": "square",
+      "background": "#1d1d1b",
+      "crop": "0.02,0.08,0.42,0.86",
+      "knockout": true
+    },
+    {
+      "id": "party-odpowiedzialnosc",
+      "kind": "party",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/odpowiedzialnosc.svg",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/odpowiedzialnosc.svg",
+      "author": "Generacja Innowacja",
+      "licence": "own-work",
+      "name": "Odpowiedzialność",
+      "shape": "square",
+      "background": "#ffd200"
+    },
+    {
+      "id": "party-rozwoj-plus",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Rozw%C3%B3j_Plus_new_logo.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Rozw%C3%B3j_Plus_new_logo.png",
+      "author": "Rozwój Plus",
+      "licence": "official",
+      "name": "Rozwój Plus",
+      "shape": "square",
+      "background": "#202030",
+      "crop": "0,0,0.38,1"
     }
   ]
 }
