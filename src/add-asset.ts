@@ -31,6 +31,8 @@ function readRequest(): AssetRequest {
     name: value('NAME'),
     shape: value('SHAPE'),
     removeBackground: value('REMOVE_BACKGROUND'),
+    background: value('BACKGROUND'),
+    crop: value('CROP'),
     refs: parseRefs(value('REFS')),
   };
 }

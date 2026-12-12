@@ -27,6 +27,8 @@ type BatchItem = {
   name?: unknown;
   shape?: unknown;
   remove_background?: unknown;
+  background?: unknown;
+  crop?: unknown;
   refs?: unknown;
 };
 
@@ -69,6 +71,8 @@ function toRequest(item: BatchItem): AssetRequest {
       typeof item.remove_background === 'boolean'
         ? String(item.remove_background)
         : text(item.remove_background),
+    background: text(item.background),
+    crop: Array.isArray(item.crop) ? item.crop.join(',') : text(item.crop),
     refs,
   };
 }

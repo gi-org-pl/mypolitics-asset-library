@@ -12,6 +12,7 @@ export type Asset = {
   author?: string;
   licence: string;
   refs?: Record<string, string>;
+  background?: string;
   added: string;
 };
 

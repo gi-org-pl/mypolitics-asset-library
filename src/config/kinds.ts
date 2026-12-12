@@ -11,6 +11,7 @@ export type Kind = {
   format: KindFormat;
   shape: Shape;
   removeBackground: boolean;
+  requiresBackground: boolean;
 };
 
 export const KINDS = {
@@ -19,6 +20,7 @@ export const KINDS = {
     format: 'logo',
     shape: 'original',
     removeBackground: false,
+    requiresBackground: false,
   },
   organisation: {
     description:
@@ -26,24 +28,28 @@ export const KINDS = {
     format: 'logo',
     shape: 'square',
     removeBackground: false,
+    requiresBackground: false,
   },
   other: {
     description: 'Any other picture that more than one quiz or app reuses',
     format: 'logo',
     shape: 'original',
     removeBackground: false,
+    requiresBackground: false,
   },
   party: {
     description: 'Logo of a political party or a coalition',
     format: 'logo',
     shape: 'square',
     removeBackground: false,
+    requiresBackground: true,
   },
   person: {
     description: 'Photo of a politician or another public person',
     format: 'photo',
     shape: 'square',
     removeBackground: true,
+    requiresBackground: false,
   },
   symbol: {
     description:
@@ -51,6 +57,7 @@ export const KINDS = {
     format: 'logo',
     shape: 'original',
     removeBackground: false,
+    requiresBackground: false,
   },
 } as const satisfies Record<string, Kind>;
 

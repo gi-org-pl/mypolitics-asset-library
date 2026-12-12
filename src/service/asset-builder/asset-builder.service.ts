@@ -10,7 +10,10 @@ import { isLicenceId, LICENCES } from '../../config/licences.ts';
 import { LIBRARY_PREFIX } from '../../config/library.ts';
 import { fetchFile, type FetchedFile } from '../../infra/http/http.client.ts';
 import type { Asset } from '../../types/asset.ts';
-import { normalise } from '../normalisation/normalisation.service.ts';
+import {
+  normalise,
+  type CropBox,
+} from '../normalisation/normalisation.service.ts';
 import { validateAsset, validateId } from '../validation/validation.service.ts';
 
 export type AssetRequest = {
@@ -23,6 +26,8 @@ export type AssetRequest = {
   name: string;
   shape: string;
   removeBackground: string;
+  background: string;
+  crop: string;
   refs: Record<string, string>;
 };
 
@@ -53,6 +58,35 @@ export function resolveRemoveBackground(
   return SWITCHES.includes(request.removeBackground)
     ? request.removeBackground === 'true'
     : KINDS[kind].removeBackground;
+}
+
+const COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+export function parseCrop(text: string): CropBox | undefined {
+  if (!text.trim()) {
+    return undefined;
+  }
+  const values = text.split(',').map((value) => Number(value.trim()));
+  const [left, top, width, height] = values;
+  if (
+    values.length !== 4 ||
+    left === undefined ||
+    top === undefined ||
+    width === undefined ||
+    height === undefined ||
+    !values.every(
+      (value) => Number.isFinite(value) && value >= 0 && value <= 1,
+    ) ||
+    width === 0 ||
+    height === 0 ||
+    left + width > 1.000001 ||
+    top + height > 1.000001
+  ) {
+    throw new Error(
+      `"${text}" is not a crop; write left,top,width,height as fractions of the image, such as 0,0,0.3,1.`,
+    );
+  }
+  return { left, top, width, height };
 }
 
 export function today(): string {
@@ -111,6 +145,16 @@ export function validateRequest(request: AssetRequest): string[] {
       `${label}: remove_background is ${DEFAULT_OPTION}, true or false, not "${request.removeBackground}".`,
     );
   }
+  if (request.background && !COLOUR_PATTERN.test(request.background)) {
+    errors.push(
+      `${label}: the background is a colour #rrggbb, not "${request.background}".`,
+    );
+  }
+  try {
+    parseCrop(request.crop);
+  } catch (error) {
+    errors.push(`${label}: ${(error as Error).message}`);
+  }
   if (!request.name) {
     errors.push(`${label}: the name is required.`);
   }
@@ -146,6 +190,10 @@ export async function buildAsset(
     format: KINDS[kind].format,
     shape: resolveShape(request, kind),
     removeBackground: resolveRemoveBackground(request, kind),
+    ...(request.background
+      ? { background: request.background.toLowerCase() }
+      : {}),
+    ...(request.crop ? { crop: parseCrop(request.crop) } : {}),
   });
 
   const asset: Asset = {
@@ -160,6 +208,9 @@ export async function buildAsset(
     ...(request.author ? { author: request.author } : {}),
     licence: request.licence,
     ...(Object.keys(request.refs).length > 0 ? { refs: request.refs } : {}),
+    ...(request.background
+      ? { background: request.background.toLowerCase() }
+      : {}),
     added,
   };
 

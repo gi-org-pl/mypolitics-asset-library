@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   buildAsset,
+  parseCrop,
   parseRefs,
   resolveRemoveBackground,
   resolveShape,
@@ -24,10 +25,29 @@ function request(overrides: Partial<AssetRequest> = {}): AssetRequest {
     name: 'Example party',
     shape: 'square',
     removeBackground: 'default',
+    background: '#C00000',
+    crop: '',
     refs: {},
     ...overrides,
   };
 }
+
+describe('parseCrop', () => {
+  it('reads four fractions', () => {
+    assert.deepEqual(parseCrop('0, 0.1, 0.5, 0.9'), {
+      left: 0,
+      top: 0.1,
+      width: 0.5,
+      height: 0.9,
+    });
+    assert.equal(parseCrop(''), undefined);
+  });
+
+  it('refuses a box outside the image', () => {
+    assert.throws(() => parseCrop('0.5,0,0.6,1'), /left,top,width,height/);
+    assert.throws(() => parseCrop('0,0,1'), /left,top,width,height/);
+  });
+});
 
 describe('parseRefs', () => {
   it('reads pairs separated by commas', () => {
@@ -54,10 +74,12 @@ describe('validateRequest', () => {
         refs: { Sejm: '10 123' },
         shape: 'round',
         removeBackground: 'yes',
+        background: 'red',
+        crop: '0,0,2,1',
       }),
     );
 
-    assert.equal(errors.length, 7);
+    assert.equal(errors.length, 9);
   });
 });
 
@@ -94,7 +116,8 @@ describe('buildAsset', () => {
       asset.file,
       /^assets\/library\/party-example\.[0-9a-f]{8}\.svg$/,
     );
-    assert.deepEqual([asset.width, asset.height], [68, 68]);
+    assert.deepEqual([asset.width, asset.height], [88, 88]);
+    assert.equal(asset.background, '#c00000');
     assert.equal(asset.bytes, data.length);
     assert.deepEqual(asset.refs, { wikidata: 'Q1' });
     assert.equal(asset.added, '2026-12-12');

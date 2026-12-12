@@ -32,18 +32,20 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
       -f licence=public-domain -f name='Flag of the European Union'
     ```
 
-    | Input               | What it is                                                                                        |
-    | ------------------- | ------------------------------------------------------------------------------------------------- |
-    | `id`                | The kind and lowercase words joined with `-`, such as `party-pis-logo` (see [Ids](#ids))          |
-    | `kind`              | One of [the kinds](#kinds)                                                                        |
-    | `file_url`          | `https://` address of the file itself: SVG, PNG, JPEG or WebP, at most 10 MB                      |
-    | `source`            | `https://` page that shows where the file comes from and its licence; `file_url` if left empty    |
-    | `author`            | Who to credit; required by the CC BY licences                                                     |
-    | `licence`           | One of [the licences](#licences)                                                                  |
-    | `name`              | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)      |
-    | `shape`             | `original`, `square` or `default`, the default of the kind (see [Files](#files))                  |
-    | `remove_background` | `true`, `false` or `default` (`true` for `person`), photos only (see [Backgrounds](#backgrounds)) |
-    | `refs`              | Ids of the same thing in other systems, optional (see [References](#references))                  |
+    | Input               | What it is                                                                                                                |
+    | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+    | `id`                | The kind and lowercase words joined with `-`, such as `party-pis-logo` (see [Ids](#ids))                                  |
+    | `kind`              | One of [the kinds](#kinds)                                                                                                |
+    | `file_url`          | `https://` address of the file itself: SVG, PNG, JPEG or WebP, at most 10 MB                                              |
+    | `source`            | `https://` page that shows where the file comes from and its licence; `file_url` if left empty                            |
+    | `author`            | Who to credit; required by the CC BY licences                                                                             |
+    | `licence`           | One of [the licences](#licences)                                                                                          |
+    | `name`              | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)                              |
+    | `shape`             | `original`, `square` or `default`, the default of the kind (see [Files](#files))                                          |
+    | `remove_background` | `true`, `false` or `default` (`true` for `person`), photos only (see [Backgrounds](#backgrounds))                         |
+    | `background`        | Colour `#rrggbb` of the square behind a `square` logo; required for `party` (see [Logos on a colour](#logos-on-a-colour)) |
+    | `crop`              | Part of the file to keep, `left,top,width,height` as fractions, such as `0,0,0.3,1` for the mark at the left of a logo    |
+    | `refs`              | Ids of the same thing in other systems, optional (see [References](#references))                                          |
 
 3. Open the run. Its summary shows the uploaded file, the manifest entry and how to open the pull request: a link
    that opens it on GitHub, or the command for the GitHub CLI:
@@ -82,13 +84,15 @@ For more than a few assets, the [`add-assets`](.github/workflows/add-assets.yaml
                 "licence": "official",
                 "name": "Partia Razem",
                 "shape": "square",
+                "background": "#870f57",
                 "refs": { "wikidata": "Q21006495" }
             }
         ]
     }
     ```
 
-    The fields are the inputs of `add-asset`; `source`, `author`, `shape`, `remove_background` and `refs` are optional.
+    The fields are the inputs of `add-asset`; `source`, `author`, `shape`, `remove_background`, `background`, `crop`
+    and `refs` are optional (`crop` may also be an array of four numbers).
 
 2. Run **add-assets** on `main` with the branch, the path of the list and a name for the batch:
 
@@ -172,9 +176,23 @@ a batch list); `default` takes the default of the kind from [the table above](#k
 | photo  | PNG, JPEG or WebP         | WebP, the whole photo fitted within 512x512 px, never enlarged                              | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is)                                                                         |
 
 Logos are at most 200 KB and at least 64 px on their longer side; photos at most 100 KB and at least 128 px on their
-shorter side. A logo is never cropped, because its text would be cut; when a party or an organisation has a square
-mark of its own that it uses alone (an avatar, a favicon), that mark can be added as the asset instead. Prefer SVG for
-logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
+shorter side. A `square` logo is never cut by the square itself; `crop` keeps only a part of the file, chosen by the
+person who adds it. Prefer SVG for logos. Animated images, scripts, event handlers and links to other files inside an
+SVG are refused.
+
+### Logos on a colour
+
+A `square` logo with a `background` becomes a tile: a full square of that colour with the logo centred on it and a
+margin of 16% on each side, like the square logo of Partia Razem. An SVG keeps its drawing inside the tile; a raster
+logo becomes an opaque WebP. The manifest keeps the colour in `background`, and the check of a pull request renders
+the file and compares its corners with it.
+
+**Party logos are always tiles of their signet**: the mark without the name written out (the heart of Koalicja
+Obywatelska, the clover of PSL), on a colour of the party. Take the signet from a file the party itself publishes or
+from Wikimedia Commons, as a separate file or as a `crop` of the full logo; never draw or recolour it. When a party has
+no signet, only a wordmark, use its own square avatar if a source allows it, or leave the party out and say why in the
+pull request. The colour comes from the party's own logo: a colour that the signet stands out on, white when none
+does.
 
 ### Backgrounds
 

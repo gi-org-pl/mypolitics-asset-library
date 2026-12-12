@@ -79,7 +79,16 @@ export function validateAsset(asset: Asset, kind: string): string[] {
     );
   }
 
+  if (asset.background && asset.width !== asset.height) {
+    errors.push(`${prefix} a logo on a background is square.`);
+  }
+
   if (isKindName(kind)) {
+    if (KINDS[kind].requiresBackground && !asset.background) {
+      errors.push(
+        `${prefix} a ${kind} logo is a square on a background colour; set its background.`,
+      );
+    }
     const format = KINDS[kind].format;
     if (format === 'photo') {
       if (asset.mime !== 'image/webp') {

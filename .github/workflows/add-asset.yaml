@@ -65,6 +65,14 @@ on:
           - default
           - 'true'
           - 'false'
+      background:
+        description: 'Colour #rrggbb of the square behind a square logo; required for party logos (optional)'
+        required: false
+        type: string
+      crop:
+        description: 'Part of the file to keep, left,top,width,height as fractions, such as 0,0,0.3,1 for the mark of a logo (optional)'
+        required: false
+        type: string
       refs:
         description: 'Ids in other systems, as system=id pairs separated by commas, such as sejm=10/123 (optional)'
         required: false
@@ -117,6 +125,8 @@ jobs:
           INPUT_REFS: ${{ inputs.refs }}
           INPUT_SHAPE: ${{ inputs.shape }}
           INPUT_REMOVE_BACKGROUND: ${{ inputs.remove_background }}
+          INPUT_BACKGROUND: ${{ inputs.background }}
+          INPUT_CROP: ${{ inputs.crop }}
           MODEL_CACHE_DIR: .cache/models
       - name: 'Configure AWS credentials'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2

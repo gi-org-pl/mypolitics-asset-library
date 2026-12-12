@@ -76,6 +76,44 @@ describe('checkPublishedAsset', () => {
     assert.equal(errors.length, 3);
   });
 
+  it('checks that a logo on a background fills its corners', async () => {
+    const file = await normalise(SVG, {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+      background: '#003399',
+    });
+    const asset: Asset = {
+      id: 'party-test',
+      file: `assets/library/party-test.${contentHash(file.data)}.svg`,
+      mime: 'image/svg+xml',
+      width: file.width,
+      height: file.height,
+      bytes: file.data.length,
+      name: 'Test',
+      source: 'https://example.com/',
+      licence: 'official',
+      background: '#003399',
+      added: '2026-12-12',
+    };
+    const served: FetchedFile = {
+      data: file.data,
+      contentType: 'image/svg+xml',
+      cacheControl: 'public, max-age=31536000, immutable',
+    };
+
+    assert.deepEqual(await checkPublishedAsset(asset, async () => served), []);
+    assert.equal(
+      (
+        await checkPublishedAsset(
+          { ...asset, background: '#ffffff' },
+          async () => served,
+        )
+      ).length,
+      1,
+    );
+  });
+
   it('reports a file that cannot be read', async () => {
     const { asset } = await published();
 

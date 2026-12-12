@@ -216,6 +216,73 @@ describe('normalise with the original shape', () => {
   });
 });
 
+describe('normalise with a background and a crop', () => {
+  it('puts an SVG mark on a full square of the colour', async () => {
+    const file = await normalise(SVG, {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+      background: '#870f57',
+    });
+    const corner = await sharp(file.data)
+      .extract({ left: 0, top: 0, width: 1, height: 1 })
+      .raw()
+      .toBuffer();
+
+    assert.equal(file.width, file.height);
+    assert.match(file.data.toString(), /<rect [^>]*fill="#870f57"/);
+    assert.deepEqual([...corner].slice(0, 3), [0x87, 0x0f, 0x57]);
+  });
+
+  it('puts a raster mark on an opaque square of the colour', async () => {
+    const file = await normalise(await plain(300, 100), {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+      background: '#ffffff',
+    });
+    const metadata = await sharp(file.data).stats();
+
+    assert.equal(file.width, file.height);
+    assert.equal(metadata.isOpaque, true);
+  });
+
+  it('keeps only the cropped part of a raster image', async () => {
+    const file = await normalise(await plain(400, 100), {
+      format: 'logo',
+      shape: 'original',
+      removeBackground: false,
+      crop: { left: 0, top: 0, width: 0.25, height: 1 },
+    });
+
+    assert.deepEqual([file.width, file.height], [100, 100]);
+  });
+
+  it('crops an SVG through its view box', async () => {
+    const file = await normalise(SVG, {
+      format: 'logo',
+      shape: 'original',
+      removeBackground: false,
+      crop: { left: 0, top: 0, width: 0.5, height: 1 },
+    });
+
+    assert.match(file.data.toString(), /viewBox="0 0 150 200"/);
+    assert.deepEqual([file.width, file.height], [150, 200]);
+  });
+
+  it('refuses a background on a photo or an original logo', async () => {
+    await assert.rejects(
+      normalise(SVG, {
+        format: 'logo',
+        shape: 'original',
+        removeBackground: false,
+        background: '#ffffff',
+      }),
+      /Only a square logo/,
+    );
+  });
+});
+
 describe('findUnsafeSvgContent', () => {
   it('finds external references and event handlers', () => {
     assert.equal(
