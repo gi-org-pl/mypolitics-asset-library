@@ -115,7 +115,9 @@ For more than a few assets, the [`add-assets`](.github/workflows/add-assets.yaml
 5. Delete the branch with the list once the pull requests are merged.
 
 **Two pull requests change the same kind** and the second one has a conflict after the first is merged: run the
-workflow for the second asset again. It starts from the current `main`.
+workflow for the second asset again. It starts from the current `main`. Before pushing, both workflows move their
+commit onto the `main` of that moment, so a merge during a long run does not stop it; only when that merge changed
+the same manifest file does the run fail, and it has to be run again.
 
 ## Changing and removing an asset
 
@@ -180,7 +182,7 @@ a batch list); `default` takes the default of the kind from [the table above](#k
 | Format | Accepted input            | `original`                                                                                  | `square`                                                                                                                                                               |
 | ------ | ------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | logo   | SVG, or PNG, JPEG or WebP | An SVG optimised with SVGO; a raster image as WebP fitted within 512x512 px, never enlarged | The whole logo centred on a transparent square with a margin of 6% on each side: an SVG gets a square view box, a raster image becomes a WebP square of at most 512 px |
-| photo  | PNG, JPEG or WebP         | WebP, the whole photo fitted within 512x512 px, never enlarged                              | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is)                                                                         |
+| photo  | PNG, JPEG or WebP         | WebP, the whole photo fitted within 512x512 px, never enlarged                              | A portrait framed around the face (see [Portraits](#portraits)), as a WebP square of at most 512x512 px                                                                |
 
 Logos are at most 200 KB and at least 64 px on their longer side; photos at most 100 KB and at least 100 px on their
 shorter side. A `square` logo is never cut by the square itself; `crop` keeps only a part of the file, chosen by the
@@ -219,6 +221,29 @@ the edges of the image, so the same colour inside the logo stays.
 - Check the source: a site with the party's name in its address is not always the party's.
 - A party with no usable mark is left out, and the pull request says why.
 - Before the pull request, look at all the tiles in circles side by side; the marks should look about equally large.
+
+### Portraits
+
+A `square` photo is framed like an ID photo, the same way for every person:
+
+1. The face and the eyes are found by the MediaPipe face detector (BlazeFace, Apache 2.0, in the ONNX build of
+   [Qualcomm AI Hub](https://huggingface.co/qualcomm/MediaPipe-Face-Detection) v0.68.0, pinned by its SHA-256 and
+   run with [ONNX Runtime](https://onnxruntime.ai/) (MIT) inside the workflow; downloaded once and cached). When there
+   are several faces, the largest one is the person.
+2. The background is removed (see [Backgrounds](#backgrounds)) on the whole photo, before any crop.
+3. The square has the eyes at 40% of its height from the top and the face at 45% of its height, with the face centred
+   horizontally. When the top of the head, as the background removal cuts it out, would not fit with a margin of 4%,
+   the square grows until it does.
+4. The body always reaches the bottom of the square. When the photo ends sooner, as the tight Sejm portraits do, the
+   square is zoomed in instead: its bottom is the bottom of the body, its top keeps the 4% margin above the head, and
+   the face may then take up to 65% of its height. Only the sides are filled with transparency, where the body is
+   narrower than the square.
+5. The result is 512 px, or the size of the square in the photo when that is smaller. A square smaller than 256 px is
+   enlarged by at most 1.5 times, so a Sejm portrait of 110 px becomes about 150 px rather than a blurred 256 px.
+
+A run fails, and the photo needs another source or a crop by hand, when no face is found, when the head touches the
+top edge of the photo (it was cut in the source), when the face would not be centred within 5%, when the body would
+end above the bottom of the square, or when the result would be smaller than 100 px.
 
 ### Backgrounds
 

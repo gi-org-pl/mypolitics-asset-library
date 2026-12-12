@@ -128,11 +128,11 @@ jobs:
           cache: npm
       - name: 'Install dependencies'
         run: 'npm ci'
-      - name: 'Restore the background removal model'
+      - name: 'Restore the background removal and face detection models'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/models
-          key: models-${{ hashFiles('src/service/background/background.service.ts') }}
+          key: models-${{ hashFiles('src/service/background/background.service.ts', 'src/service/face/face.service.ts') }}
       - name: 'Download, check and normalise the file, and add it to the manifest'
         id: asset
         run: 'node src/add-asset.ts'
@@ -184,11 +184,18 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          base=$(git rev-parse HEAD)
           git switch --create "$BRANCH"
           git add -- "$MANIFEST"
           git commit --file - <<<"$MESSAGE"
           auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch --no-tags --depth=1             "https://github.com/$GITHUB_REPOSITORY.git" main
+          if ! git rebase --onto FETCH_HEAD "$base"; then
+            git rebase --abort
+            echo "::error::main changed $MANIFEST while this run worked; run the workflow again."
+            exit 1
+          fi
           git -c http.extraheader="AUTHORIZATION: basic $auth" push --force \
             "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
       - name: 'Show how to open the pull request'

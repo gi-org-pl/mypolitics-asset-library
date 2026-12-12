@@ -5,6 +5,13 @@ import type { KindFormat, Shape } from '../../config/kinds.ts';
 import { LIMITS } from '../../config/library.ts';
 import type { AssetMime } from '../../types/asset.ts';
 import { removeBackground } from '../background/background.service.ts';
+import { detectFaces, mainFace, type Face } from '../face/face.service.ts';
+import {
+  framingProblems,
+  portraitFrame,
+  subjectOf,
+  type Mask as AlphaMask,
+} from '../portrait/portrait.service.ts';
 
 export type NormalisedFile = {
   data: Buffer;
@@ -837,17 +844,21 @@ async function normalisePhoto(
     );
   }
 
-  const side = Math.min(LIMITS.photoSide, shortSide);
-  const resized =
-    shape === 'square'
-      ? sharp(input).rotate().resize(side, side, {
-          fit: 'cover',
-          position: sharp.strategy.attention,
-        })
-      : sharp(input).rotate().resize(LIMITS.photoSide, LIMITS.photoSide, {
-          fit: 'inside',
-          withoutEnlargement: true,
-        });
+  if (shape === 'square') {
+    return encodeWebp(
+      sharp(await framePortrait(input, withoutBackground)),
+      PHOTO_ATTEMPTS,
+      LIMITS.photoBytes,
+      `The photo stays above ${LIMITS.photoBytes} bytes even at the lowest quality.`,
+    );
+  }
+
+  const resized = sharp(input)
+    .rotate()
+    .resize(LIMITS.photoSide, LIMITS.photoSide, {
+      fit: 'inside',
+      withoutEnlargement: true,
+    });
   const prepared = withoutBackground
     ? sharp(await removeBackground(await resized.png().toBuffer()))
     : resized;
@@ -858,6 +869,93 @@ async function normalisePhoto(
     LIMITS.photoBytes,
     `The photo stays above ${LIMITS.photoBytes} bytes even at the lowest quality.`,
   );
+}
+
+async function readAlpha(image: Buffer): Promise<AlphaMask> {
+  const { data, info } = await sharp(image)
+    .ensureAlpha()
+    .extractChannel(3)
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    width: info.width,
+    height: info.height,
+    alpha: new Uint8Array(data),
+  };
+}
+
+export async function framePortrait(
+  input: Buffer,
+  withoutBackground: boolean,
+  detect: (image: Buffer) => Promise<Face[]> = detectFaces,
+): Promise<Buffer> {
+  const work = await sharp(input)
+    .rotate()
+    .resize(LIMITS.portraitWorkSide, LIMITS.portraitWorkSide, {
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+    .png()
+    .toBuffer();
+  const face = mainFace(await detect(work));
+  if (!face) {
+    throw new Error(
+      'No face was found in the photo; use another photo or crop it by hand.',
+    );
+  }
+
+  const cut = withoutBackground
+    ? await removeBackground(work)
+    : await sharp(work).ensureAlpha().png().toBuffer();
+  const mask = withoutBackground ? await readAlpha(cut) : undefined;
+  const { width, height } = await sharp(cut).metadata();
+  const subject = subjectOf(face, height ?? 0, mask);
+  const frame = portraitFrame(face, subject);
+  const problems = framingProblems(face, frame, subject, mask);
+  if (problems.length > 0) {
+    throw new Error(
+      `The portrait cannot be framed: ${problems.join(', ')}; use another photo or crop it by hand.`,
+    );
+  }
+
+  const left = Math.round(frame.left);
+  const top = Math.round(frame.top);
+  const side = Math.round(frame.side);
+  const output =
+    side < LIMITS.portraitSmallSide
+      ? Math.min(
+          LIMITS.portraitSmallSide,
+          Math.round(side * LIMITS.portraitMaxEnlargement),
+        )
+      : Math.min(LIMITS.photoSide, side);
+  if (output < LIMITS.photoMinSide) {
+    throw new Error(
+      `The face is too small in the photo: the portrait would be ${output} px, less than ${LIMITS.photoMinSide} px.`,
+    );
+  }
+  const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
+  const padLeft = Math.max(0, -left);
+  const padTop = Math.max(0, -top);
+  const padded = await sharp(cut)
+    .extend({
+      left: padLeft,
+      top: padTop,
+      right: Math.max(0, left + side - (width ?? 0)),
+      bottom: Math.max(0, top + side - (height ?? 0)),
+      background: transparent,
+    })
+    .png()
+    .toBuffer();
+  return sharp(padded)
+    .extract({
+      left: left + padLeft,
+      top: top + padTop,
+      width: side,
+      height: side,
+    })
+    .resize(output, output, { kernel: 'lanczos3' })
+    .png()
+    .toBuffer();
 }
 
 async function trimRaster(source: Buffer): Promise<Buffer> {
