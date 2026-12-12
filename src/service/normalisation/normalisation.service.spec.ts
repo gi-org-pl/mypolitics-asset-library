@@ -401,6 +401,54 @@ describe('tiles', () => {
   });
 });
 
+describe('knockout and raster recolouring', () => {
+  it('cuts out a plain background and changes one colour of a raster mark', async () => {
+    const mark = await sharp({
+      create: {
+        width: 200,
+        height: 200,
+        channels: 3,
+        background: '#ffffff',
+      },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: {
+              width: 100,
+              height: 100,
+              channels: 3,
+              background: '#1f4fa3',
+            },
+          })
+            .png()
+            .toBuffer(),
+          left: 50,
+          top: 50,
+        },
+      ])
+      .png()
+      .toBuffer();
+    const file = await normalise(mark, {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+      background: '#123456',
+      knockout: true,
+      recolour: [{ from: '#1f4fa3', to: '#ffffff' }],
+    });
+    const { data, info } = await sharp(file.data)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const centre =
+      (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) *
+      info.channels;
+
+    assert.deepEqual([...data.subarray(centre, centre + 3)], [255, 255, 255]);
+    assert.deepEqual([...data.subarray(0, 3)], [0x12, 0x34, 0x56]);
+  });
+});
+
 describe('findUnsafeSvgContent', () => {
   it('finds external references and event handlers', () => {
     assert.equal(

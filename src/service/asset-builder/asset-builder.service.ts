@@ -33,6 +33,7 @@ export type AssetRequest = {
   padding: string;
   crop: string;
   recolour: string;
+  knockout: string;
   refs: Record<string, string>;
 };
 
@@ -239,6 +240,7 @@ export async function buildAsset(
     ...(request.crop ? { crop: parseCrop(request.crop) } : {}),
     ...(request.padding ? { padding: parsePadding(request.padding) } : {}),
     ...(request.recolour ? { recolour: parseRecolour(request.recolour) } : {}),
+    ...(request.knockout === 'true' ? { knockout: true } : {}),
   });
 
   const asset: Asset = {

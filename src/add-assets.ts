@@ -32,6 +32,7 @@ type BatchItem = {
   crop?: unknown;
   padding?: unknown;
   recolour?: unknown;
+  knockout?: unknown;
   refs?: unknown;
 };
 
@@ -84,6 +85,7 @@ function toRequest(item: BatchItem): AssetRequest {
     recolour: Array.isArray(item.recolour)
       ? item.recolour.join(',')
       : text(item.recolour),
+    knockout: item.knockout === true ? 'true' : '',
     refs,
   };
 }

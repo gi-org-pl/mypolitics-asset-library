@@ -200,7 +200,8 @@ with it.
 
 `recolour` changes colours of the logo, so a mark can be shown in the light version that parties use on their own
 colour: `#263778:#ffffff` changes one colour of an SVG (`#000000` also covers parts with no colour set, which are
-black), `*:#ffffff` paints the whole logo in one colour, also a raster logo with a transparent background.
+black), `*:#ffffff` paints the whole logo in one colour. A raster logo takes both forms too, once its background is
+transparent; `knockout` makes a plain background transparent first, taking the colour of its top left corner.
 
 **Party logos are always tiles of their mark** on a colour of the party:
 
