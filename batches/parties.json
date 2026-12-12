@@ -17,15 +17,30 @@
     {
       "id": "party-psl",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Logo_of_the_Polish_People%27s_Party_%282019_color%29_%28four-leaf_clover_cropped%29.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_People%27s_Party_(2019_color)_(four-leaf_clover_cropped).svg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Logo_of_the_Polish_People%27s_Party_%282019_color%29.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_People%27s_Party_(2019_color).svg",
       "author": "Polskie Stronnictwo Ludowe",
       "licence": "official",
       "name": "Polskie Stronnictwo Ludowe",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#2ed397",
+      "recolour": "*:#ffffff",
       "refs": {
         "wikidata": "Q218477"
+      }
+    },
+    {
+      "id": "party-nowa-lewica",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Nowa_Lewica_2023.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Nowa_Lewica_2023.svg",
+      "author": "Nowa Lewica",
+      "licence": "official",
+      "name": "Nowa Lewica",
+      "shape": "square",
+      "background": "#4c2b7c",
+      "refs": {
+        "wikidata": "Q107418166"
       }
     },
     {
@@ -51,8 +66,9 @@
       "licence": "official",
       "name": "Unia Centrum",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#003070",
       "crop": "0,0,0.37,1",
+      "recolour": "*:#ffffff",
       "refs": {
         "wikidata": "Q138337619"
       }
@@ -66,8 +82,9 @@
       "licence": "official",
       "name": "Centrum dla Polski",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#c41230",
       "crop": "0.08,0.12,0.47,0.28",
+      "recolour": "*:#ffffff",
       "refs": {
         "wikidata": "Q111805413"
       }
@@ -96,9 +113,25 @@
       "licence": "official",
       "name": "Polska Partia Socjalistyczna",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#cf3535",
+      "recolour": "*:#ffffff",
       "refs": {
         "wikidata": "Q210431"
+      }
+    },
+    {
+      "id": "party-unia-pracy",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Arbeitsunion-Logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Arbeitsunion-Logo.svg",
+      "author": "Unia Pracy",
+      "licence": "official",
+      "name": "Unia Pracy",
+      "shape": "square",
+      "background": "#000000",
+      "recolour": "#000000:#ffffff",
+      "refs": {
+        "wikidata": "Q1506868"
       }
     },
     {
@@ -110,7 +143,8 @@
       "licence": "official",
       "name": "Prawo i Sprawiedliwość",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#263778",
+      "recolour": "#263778:#ffffff",
       "refs": {
         "wikidata": "Q156874"
       }
@@ -124,7 +158,7 @@
       "licence": "official",
       "name": "Konfederacja Wolność i Niepodległość",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#152a47",
       "refs": {
         "wikidata": "Q61568052"
       }
@@ -132,14 +166,14 @@
     {
       "id": "party-nowa-nadzieja",
       "kind": "party",
-      "file_url": "https://nowanadzieja.pl/logoblack.png",
-      "source": "https://nowanadzieja.pl/",
+      "file_url": "https://www.wolnosc.pl/wp-content/uploads/2025/09/Logo-Nowa-Nadzieja.svg",
+      "source": "https://www.wolnosc.pl/",
       "author": "Nowa Nadzieja",
       "licence": "official",
       "name": "Nowa Nadzieja",
       "shape": "square",
-      "background": "#ffffff",
-      "crop": "0,0,0.172,1",
+      "background": "#093354",
+      "crop": "0.26,0,0.48,0.72",
       "refs": {
         "wikidata": "Q4658512"
       }
@@ -153,8 +187,9 @@
       "licence": "official",
       "name": "Ruch Narodowy",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#c11f20",
       "crop": "0,0,1,0.62",
+      "recolour": "*:#ffffff",
       "refs": {
         "wikidata": "Q16597751"
       }
@@ -182,7 +217,7 @@
       "licence": "official",
       "name": "Konfederacja Korony Polskiej",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#0b1f3a",
       "crop": "0.085,0.12,0.15,0.8",
       "refs": {
         "wikidata": "Q80578532"
