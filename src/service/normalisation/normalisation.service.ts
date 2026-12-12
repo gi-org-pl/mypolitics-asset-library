@@ -293,11 +293,22 @@ async function knockoutRaster(input: Buffer): Promise<Buffer> {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
   const corner = [data[0] ?? 0, data[1] ?? 0, data[2] ?? 0];
-  for (let offset = 0; offset < data.length; offset += 4) {
-    if (distance(data, offset, corner) < 60) {
-      data[offset + 3] = 0;
+  const visited = new Uint8Array(width * height);
+  const queue = [0, width - 1, (height - 1) * width, height * width - 1];
+  while (queue.length > 0) {
+    const index = queue.pop() ?? 0;
+    if (visited[index] || distance(data, index * 4, corner) >= 60) {
+      continue;
     }
+    visited[index] = 1;
+    data[index * 4 + 3] = 0;
+    const x = index % width;
+    if (x > 0) queue.push(index - 1);
+    if (x < width - 1) queue.push(index + 1);
+    if (index >= width) queue.push(index - width);
+    if (index < (height - 1) * width) queue.push(index + width);
   }
   return sharp(data, {
     raw: { width: info.width, height: info.height, channels: 4 },

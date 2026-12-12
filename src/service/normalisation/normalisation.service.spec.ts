@@ -449,6 +449,31 @@ describe('knockout and raster recolouring', () => {
   });
 });
 
+describe('knockout', () => {
+  it('cuts out only the background that touches the edges', async () => {
+    const ring = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#ffffff"/><rect x="40" y="40" width="120" height="120" fill="#000000"/><rect x="80" y="80" width="40" height="40" fill="#ffffff"/></svg>',
+    );
+    const png = await sharp(ring).png().toBuffer();
+    const file = await normalise(png, {
+      format: 'logo',
+      shape: 'square',
+      removeBackground: false,
+      background: '#c00000',
+      knockout: true,
+    });
+    const { data, info } = await sharp(file.data)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const centre =
+      (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) *
+      info.channels;
+
+    assert.deepEqual([...data.subarray(centre, centre + 3)], [255, 255, 255]);
+    assert.deepEqual([...data.subarray(0, 3)], [0xc0, 0, 0]);
+  });
+});
+
 describe('findUnsafeSvgContent', () => {
   it('finds external references and event handlers', () => {
     assert.equal(
