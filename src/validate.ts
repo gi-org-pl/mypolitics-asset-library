@@ -1,11 +1,10 @@
-import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
+import { changedAssets } from './service/manifest/changes.service.ts';
 import {
   compareIds,
   manifestPath,
   readManifestTexts,
-  sameAsset,
   serialiseManifest,
 } from './service/manifest/manifest.service.ts';
 import { checkPublishedAsset } from './service/remote-check/remote-check.service.ts';
@@ -13,7 +12,7 @@ import {
   validateManifestTexts,
   validateWorkflowOptions,
 } from './service/validation/validation.service.ts';
-import type { Asset, ManifestFile } from './types/asset.ts';
+import type { ManifestFile } from './types/asset.ts';
 
 const WORKFLOW = '.github/workflows/add-asset.yaml';
 
@@ -25,38 +24,6 @@ const { values } = parseArgs({
     base: { type: 'string', default: 'origin/main' },
   },
 });
-
-function baseAssets(base: string, kind: string): Asset[] {
-  try {
-    const text = execFileSync(
-      'git',
-      ['show', `${base}:${manifestPath(kind)}`],
-      {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      },
-    );
-    return (JSON.parse(text) as ManifestFile).assets ?? [];
-  } catch {
-    return [];
-  }
-}
-
-function changedAssets(manifests: ManifestFile[], base: string): Asset[] {
-  return manifests.flatMap((manifest) => {
-    const before = new Map(
-      baseAssets(base, manifest.kind).map((asset) => [asset.id, asset]),
-    );
-    return manifest.assets.filter((asset) => {
-      const previous = before.get(asset.id);
-      return (
-        !previous ||
-        !sameAsset(previous, asset) ||
-        previous.added !== asset.added
-      );
-    });
-  });
-}
 
 async function fixFormatting(): Promise<void> {
   for (const { kind, text } of await readManifestTexts()) {

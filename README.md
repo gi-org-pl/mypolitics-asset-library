@@ -55,7 +55,8 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
     The workflow cannot open the pull request itself: GitHub Actions may not create pull requests in this
     organization, and a pull request created by a workflow would not start the checks.
 
-4. Look at the picture, check the entry and merge the pull request after review. The manifest is published within
+4. Look at the pictures, which the `integrate` workflow puts into the description of the pull request, check the
+   entry and merge the pull request after review. The manifest is published within
    a minute and the apps see it within five more (its cache).
 
 On Discord it is enough to send the file or its link to Gieniek with the id, the source and the licence; Gieniek runs
@@ -281,6 +282,10 @@ The `integrate` workflow runs on every pull request:
 - `manifest`: the schema, sorted and unique ids, the kind in every id, the file key, the licence rules, the canonical
   JSON form (`npm run validate -- --fix` rewrites it), the workflow options against the configuration, and for every
   added or changed entry the published file: its type, `Cache-Control`, size, hash and dimensions.
+- `preview`: puts a table of every added or changed asset, with its picture from `files.mypolitics.pl`, into the
+  description of the pull request, between the `preview` markers of the
+  [template](.github/pull_request_template.md), or in a new section at its end. It runs again on every push, so the
+  table always shows the current state.
 
 ## Where the rest is
 
