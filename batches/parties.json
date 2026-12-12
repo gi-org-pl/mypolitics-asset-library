@@ -457,7 +457,7 @@
     {
       "id": "party-rnp",
       "kind": "party",
-      "file_url": "https://rnp.org.pl/wp-content/uploads/2026/04/Logo_RNP_final_300x300.png",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/b793480994a405e1e8e7a858542963eca019f360/sources/rnp.png",
       "source": "https://rnp.org.pl/",
       "author": "Ruch Naprawy Polski",
       "licence": "official",
