@@ -234,13 +234,16 @@ A `square` photo is framed like an ID photo, the same way for every person:
 3. The square has the eyes at 40% of its height from the top and the face at 45% of its height, with the face centred
    horizontally. When the top of the head, as the background removal cuts it out, would not fit with a margin of 4%,
    the square grows until it does.
-4. Where the square reaches beyond the photo, as with the tight Sejm portraits, it is filled with transparency; the
-   head is never cut to fill the square. The result is 512 px, or the size of the square in the photo when that is
-   smaller; a photo is never enlarged.
+4. The body always reaches the bottom of the square. When the photo ends sooner, as the tight Sejm portraits do, the
+   square is zoomed in instead: its bottom is the bottom of the body, its top keeps the 4% margin above the head, and
+   the face may then take up to 65% of its height. Only the sides are filled with transparency, where the body is
+   narrower than the square.
+5. The result is 512 px, or the size of the square in the photo when that is smaller. A square smaller than 256 px is
+   enlarged by at most 1.5 times, so a Sejm portrait of 110 px becomes about 150 px rather than a blurred 256 px.
 
 A run fails, and the photo needs another source or a crop by hand, when no face is found, when the head touches the
-top edge of the photo (it was cut in the source), when the face would not be centred within 5%, or when the square
-would be smaller than 100 px.
+top edge of the photo (it was cut in the source), when the face would not be centred within 5%, when the body would
+end above the bottom of the square, or when the result would be smaller than 100 px.
 
 ### Backgrounds
 

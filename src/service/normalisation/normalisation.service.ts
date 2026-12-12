@@ -8,8 +8,8 @@ import { removeBackground } from '../background/background.service.ts';
 import { detectFaces, mainFace, type Face } from '../face/face.service.ts';
 import {
   framingProblems,
-  headTop,
   portraitFrame,
+  subjectOf,
   type Mask as AlphaMask,
 } from '../portrait/portrait.service.ts';
 
@@ -908,19 +908,26 @@ export async function framePortrait(
     ? await removeBackground(work)
     : await sharp(work).ensureAlpha().png().toBuffer();
   const mask = withoutBackground ? await readAlpha(cut) : undefined;
-  const frame = portraitFrame(face, mask && headTop(face, mask));
-  const problems = framingProblems(face, frame, mask);
+  const { width, height } = await sharp(cut).metadata();
+  const subject = subjectOf(face, height ?? 0, mask);
+  const frame = portraitFrame(face, subject);
+  const problems = framingProblems(face, frame, subject, mask);
   if (problems.length > 0) {
     throw new Error(
       `The portrait cannot be framed: ${problems.join(', ')}; use another photo or crop it by hand.`,
     );
   }
 
-  const { width, height } = await sharp(cut).metadata();
   const left = Math.round(frame.left);
   const top = Math.round(frame.top);
   const side = Math.round(frame.side);
-  const output = Math.min(LIMITS.photoSide, side);
+  const output =
+    side < LIMITS.portraitSmallSide
+      ? Math.min(
+          LIMITS.portraitSmallSide,
+          Math.round(side * LIMITS.portraitMaxEnlargement),
+        )
+      : Math.min(LIMITS.photoSide, side);
   if (output < LIMITS.photoMinSide) {
     throw new Error(
       `The face is too small in the photo: the portrait would be ${output} px, less than ${LIMITS.photoMinSide} px.`,
@@ -946,7 +953,7 @@ export async function framePortrait(
       width: side,
       height: side,
     })
-    .resize(output, output)
+    .resize(output, output, { kernel: 'lanczos3' })
     .png()
     .toBuffer();
 }

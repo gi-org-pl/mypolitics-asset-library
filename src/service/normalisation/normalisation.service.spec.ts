@@ -566,14 +566,24 @@ describe('framePortrait', () => {
     );
   });
 
-  it('never enlarges and keeps a tight photo whole by padding it', async () => {
+  it('enlarges a small portrait by at most 1.5 and pads its sides', async () => {
     const tile = await framePortrait(await noise(110, 137), false, async () => [
-      faceAt(55, 50, 50),
+      faceAt(40, 50, 50),
     ]);
     const { width, height } = await sharp(tile).metadata();
 
-    assert.deepEqual([width, height], [111, 111]);
-    assert.equal(await alphaAt(tile, 0, 0), 0);
+    assert.deepEqual([width, height], [167, 167]);
+    assert.equal(await alphaAt(tile, 0, 80), 0);
+  });
+
+  it('zooms a tight portrait in until the body reaches the bottom', async () => {
+    const tile = await framePortrait(await noise(110, 137), false, async () => [
+      faceAt(55, 80, 50),
+    ]);
+    const { width, height } = await sharp(tile).metadata();
+
+    assert.deepEqual([width, height], [132, 132]);
+    assert.equal(await alphaAt(tile, 66, 131), 255);
   });
 
   it('refuses a photo without a face', async () => {
@@ -586,7 +596,7 @@ describe('framePortrait', () => {
   it('refuses a face too small for the minimum size', async () => {
     await assert.rejects(
       framePortrait(await noise(400, 400), false, async () => [
-        faceAt(200, 200, 30),
+        faceAt(200, 200, 25),
       ]),
       /face is too small/,
     );

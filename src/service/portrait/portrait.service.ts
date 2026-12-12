@@ -3,6 +3,7 @@ import type { Face } from '../face/face.service.ts';
 export const PORTRAIT = {
   eyeLine: 0.4,
   faceHeight: 0.45,
+  maxFaceHeight: 0.65,
   headroom: 0.04,
   maxCentreOffset: 0.05,
 } as const;
@@ -11,6 +12,11 @@ export type Frame = {
   left: number;
   top: number;
   side: number;
+};
+
+export type Subject = {
+  headTop: number;
+  bottom: number;
 };
 
 export type Mask = {
@@ -47,27 +53,57 @@ export function headTop(face: Face, mask: Mask): number | undefined {
   return undefined;
 }
 
-export function portraitFrame(face: Face, top?: number): Frame {
-  const eyes = eyeLevel(face);
-  const byFace = face.height / PORTRAIT.faceHeight;
-  const byHead =
-    top === undefined
-      ? 0
-      : (eyes - top) / (PORTRAIT.eyeLine - PORTRAIT.headroom);
-  const side = Math.max(byFace, byHead);
+export function bodyBottom(mask: Mask): number {
+  for (let y = mask.height - 1; y >= 0; y--) {
+    for (let x = 0; x < mask.width; x++) {
+      if ((mask.alpha[y * mask.width + x] ?? 0) >= OPAQUE) {
+        return y + 1;
+      }
+    }
+  }
+  return 0;
+}
+
+export function subjectOf(face: Face, height: number, mask?: Mask): Subject {
+  const top = mask ? headTop(face, mask) : undefined;
   return {
-    left: faceCentre(face) - side / 2,
-    top: eyes - PORTRAIT.eyeLine * side,
-    side,
+    headTop: top ?? face.top - face.height / 4,
+    bottom: mask ? bodyBottom(mask) : height,
   };
+}
+
+export function portraitFrame(face: Face, subject: Subject): Frame {
+  const eyes = eyeLevel(face);
+  const centre = faceCentre(face);
+  const ideal = Math.max(
+    face.height / PORTRAIT.faceHeight,
+    (eyes - subject.headTop) / (PORTRAIT.eyeLine - PORTRAIT.headroom),
+  );
+  const idealTop = eyes - PORTRAIT.eyeLine * ideal;
+  if (idealTop + ideal <= subject.bottom) {
+    return { left: centre - ideal / 2, top: idealTop, side: ideal };
+  }
+
+  const side = Math.max(
+    (subject.bottom - subject.headTop) / (1 - PORTRAIT.headroom),
+    face.height / PORTRAIT.maxFaceHeight,
+  );
+  return { left: centre - side / 2, top: subject.bottom - side, side };
 }
 
 export function framingProblems(
   face: Face,
   frame: Frame,
+  subject: Subject,
   mask?: Mask,
 ): string[] {
   const problems: string[] = [];
+  if (frame.top + frame.side > subject.bottom + 1) {
+    problems.push('the body ends above the bottom of the square');
+  }
+  if (frame.top > subject.headTop - PORTRAIT.headroom * frame.side + 1) {
+    problems.push('there is no room above the head');
+  }
   const offset = (faceCentre(face) - frame.left) / frame.side - 0.5;
   if (Math.abs(offset) > PORTRAIT.maxCentreOffset) {
     problems.push(
