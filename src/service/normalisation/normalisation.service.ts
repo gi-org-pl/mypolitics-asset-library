@@ -352,7 +352,7 @@ async function trimSvg(
   const nested = replaceRoot(
     element,
     svgRoot(element),
-    `x="0" y="0" width="${box[2]}" height="${box[3]}" viewBox="${box.join(' ')}" preserveAspectRatio="none" overflow="hidden"`,
+    `x="0" y="0" width="${box[2]}" height="${box[3]}" viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid meet" overflow="hidden"`,
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${box[2]}" height="${box[3]}" viewBox="0 0 ${box[2]} ${box[3]}">${nested}</svg>`;
 }
@@ -461,7 +461,7 @@ export function cropSvg(
   const nested = replaceRoot(
     element,
     svgRoot(element),
-    `x="0" y="0" width="${outerWidth}" height="${outerHeight}" viewBox="${box.join(' ')}" preserveAspectRatio="none" overflow="hidden"`,
+    `x="0" y="0" width="${outerWidth}" height="${outerHeight}" viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid meet" overflow="hidden"`,
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${outerWidth}" height="${outerHeight}" viewBox="0 0 ${outerWidth} ${outerHeight}">${nested}</svg>`;
 }
