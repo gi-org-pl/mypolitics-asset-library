@@ -116,6 +116,11 @@ jobs:
             echo "gh pr create -R $GITHUB_REPOSITORY --base main --head $branch --title '$(cat "out/title-$kind.txt")' --body 'Added by $RUN_URL'" >> "$GITHUB_STEP_SUMMARY"
           done
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo
+            echo 'A pull request that is already open for one of these branches is updated, but its checks start only'
+            echo 'when someone closes and reopens it: a push made by a workflow starts no workflow.'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: 'Fail if any asset failed'
         if: steps.assets.outputs.failed != '0'
         env:

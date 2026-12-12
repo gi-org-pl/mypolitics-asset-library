@@ -36,6 +36,7 @@ function readRequest(): AssetRequest {
     crop: value('CROP'),
     padding: value('PADDING'),
     recolour: value('RECOLOUR'),
+    knockout: value('KNOCKOUT'),
     refs: parseRefs(value('REFS')),
   };
 }

@@ -32,6 +32,7 @@ function request(overrides: Partial<AssetRequest> = {}): AssetRequest {
     padding: '',
     crop: '',
     recolour: '',
+    knockout: '',
     refs: {},
     ...overrides,
   };

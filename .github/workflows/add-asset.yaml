@@ -91,6 +91,10 @@ on:
         description: 'Colours to change in a logo, from:to pairs separated by commas, or *:#ffffff for the whole logo (optional)'
         required: false
         type: string
+      knockout:
+        description: 'true to make the plain background of a raster logo transparent, the colour of its corners (optional)'
+        required: false
+        type: string
       refs:
         description: 'Ids in other systems, as system=id pairs separated by commas, such as sejm=10/123 (optional)'
         required: false
@@ -148,6 +152,7 @@ jobs:
           INPUT_CROP: ${{ inputs.crop }}
           INPUT_PADDING: ${{ inputs.padding }}
           INPUT_RECOLOUR: ${{ inputs.recolour }}
+          INPUT_KNOCKOUT: ${{ inputs.knockout }}
           MODEL_CACHE_DIR: .cache/models
       - name: 'Configure AWS credentials'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2

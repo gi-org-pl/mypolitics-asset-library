@@ -44,6 +44,7 @@ export type NormaliseOptions = {
   padding?: number;
   crop?: CropBox;
   recolour?: Recolour[];
+  knockout?: boolean;
 };
 
 type SquareOptions = {
@@ -138,6 +139,7 @@ export async function normalise(
     padding,
     crop,
     recolour,
+    knockout,
   }: NormaliseOptions,
 ): Promise<NormalisedFile> {
   if (withoutBackground && format !== 'photo') {
@@ -174,9 +176,8 @@ export async function normalise(
     throw new Error('Animated images are not accepted.');
   }
   const cropped = crop ? await cropRaster(source, crop) : source;
-  const input = recolour?.length
-    ? await recolourRaster(cropped, recolour)
-    : cropped;
+  const cut = knockout ? await knockoutRaster(cropped) : cropped;
+  const input = recolour?.length ? await recolourRaster(cut, recolour) : cut;
 
   if (format === 'photo') {
     return normalisePhoto(input, shape, withoutBackground);
@@ -224,45 +225,83 @@ export function recolourSvg(svg: string, recolour: Recolour[]): string {
   );
 }
 
+function colourOf(hex: string): number[] {
+  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+}
+
+function distance(
+  pixel: ArrayLike<number>,
+  offset: number,
+  colour: number[],
+): number {
+  return (
+    Math.abs((pixel[offset] ?? 0) - (colour[0] ?? 0)) +
+    Math.abs((pixel[offset + 1] ?? 0) - (colour[1] ?? 0)) +
+    Math.abs((pixel[offset + 2] ?? 0) - (colour[2] ?? 0))
+  );
+}
+
 async function recolourRaster(
   input: Buffer,
   recolour: Recolour[],
 ): Promise<Buffer> {
-  const [rule] = recolour;
-  if (recolour.length !== 1 || !rule || rule.from !== ANY_COLOUR) {
-    throw new Error(
-      'A raster logo can only be recoloured as a whole, with *:#rrggbb.',
-    );
-  }
   const { data, info } = await sharp(input)
     .rotate()
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const alpha = Buffer.alloc(info.width * info.height);
+  const pixels = info.width * info.height;
   let transparent = 0;
-  for (let index = 0; index < alpha.length; index++) {
-    alpha[index] = data[index * 4 + 3] ?? 0;
-    if ((alpha[index] ?? 0) < 255) {
+  for (let index = 0; index < pixels; index++) {
+    if ((data[index * 4 + 3] ?? 0) < 255) {
       transparent++;
     }
   }
   if (transparent === 0) {
     throw new Error(
-      'A raster logo without transparency cannot be recoloured as a whole.',
+      'A raster logo needs a transparent background to be recoloured; add knockout to cut out a plain one.',
     );
   }
-  return sharp({
-    create: {
-      width: info.width,
-      height: info.height,
-      channels: 3,
-      background: rule.to,
-    },
+  const rules = recolour.map(({ from, to }) => ({
+    from: from === ANY_COLOUR ? undefined : colourOf(from),
+    to: colourOf(to),
+  }));
+  for (let index = 0; index < pixels; index++) {
+    const offset = index * 4;
+    if ((data[offset + 3] ?? 0) === 0) {
+      continue;
+    }
+    const rule = rules.find(
+      ({ from }) => !from || distance(data, offset, from) < 90,
+    );
+    if (rule) {
+      data[offset] = rule.to[0] ?? 0;
+      data[offset + 1] = rule.to[1] ?? 0;
+      data[offset + 2] = rule.to[2] ?? 0;
+    }
+  }
+  return sharp(data, {
+    raw: { width: info.width, height: info.height, channels: 4 },
   })
-    .joinChannel(alpha, {
-      raw: { width: info.width, height: info.height, channels: 1 },
-    })
+    .png()
+    .toBuffer();
+}
+
+async function knockoutRaster(input: Buffer): Promise<Buffer> {
+  const { data, info } = await sharp(input)
+    .rotate()
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const corner = [data[0] ?? 0, data[1] ?? 0, data[2] ?? 0];
+  for (let offset = 0; offset < data.length; offset += 4) {
+    if (distance(data, offset, corner) < 60) {
+      data[offset + 3] = 0;
+    }
+  }
+  return sharp(data, {
+    raw: { width: info.width, height: info.height, channels: 4 },
+  })
     .png()
     .toBuffer();
 }
