@@ -1,4 +1,831 @@
 {
   "kind": "party",
-  "assets": []
+  "assets": [
+    {
+      "id": "party-agrounia",
+      "file": "assets/library/party-agrounia.3a80a9b8.svg",
+      "mime": "image/svg+xml",
+      "width": 1300,
+      "height": 1300,
+      "bytes": 8524,
+      "name": "AgroUnia",
+      "source": "https://en.wikipedia.org/wiki/File:AGROunia_logo_2023.svg",
+      "author": "AgroUnia",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q108167823"
+      },
+      "background": "#16463c",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-aws",
+      "file": "assets/library/party-aws.7967c240.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 9368,
+      "name": "Akcja Wyborcza Solidarność",
+      "source": "https://en.wikipedia.org/wiki/File:Logo_of_Akcja_Wyborcza_Solidarność.svg",
+      "author": "Akcja Wyborcza Solidarność",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q416916"
+      },
+      "background": "#ed1c24",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-bezpartyjni-samorzadowcy",
+      "file": "assets/library/party-bezpartyjni-samorzadowcy.d515a2a1.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 25664,
+      "name": "Bezpartyjni Samorządowcy",
+      "source": "https://files.mypolitics.pl/mypolitics2/public-bp_02e6fef61d.png",
+      "author": "Bezpartyjni Samorządowcy",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q9387199"
+      },
+      "background": "#342d56",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-centrum-dla-polski",
+      "file": "assets/library/party-centrum-dla-polski.fafc7ba9.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 3818,
+      "name": "Centrum dla Polski",
+      "source": "https://centrumdlapolski.pl/",
+      "author": "Centrum dla Polski",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q111805413"
+      },
+      "background": "#c41230",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-federacja-dla-rzeczypospolitej",
+      "file": "assets/library/party-federacja-dla-rzeczypospolitej.b13f875c.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 97102,
+      "name": "Federacja dla Rzeczypospolitej",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/federacja-dla-rzeczypospolitej.png",
+      "author": "Federacja dla Rzeczypospolitej",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q94518282"
+      },
+      "background": "#0e2141",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-kkp",
+      "file": "assets/library/party-kkp.38a15e8e.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 25428,
+      "name": "Konfederacja Korony Polskiej",
+      "source": "https://commons.wikimedia.org/wiki/File:Confederation_of_the_Polish_Crown_logo.png",
+      "author": "Konfederacja Korony Polskiej",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q80578532"
+      },
+      "background": "#0b1f3a",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-kld",
+      "file": "assets/library/party-kld.a3098671.webp",
+      "mime": "image/webp",
+      "width": 286,
+      "height": 286,
+      "bytes": 2050,
+      "name": "Kongres Liberalno-Demokratyczny",
+      "source": "https://en.wikipedia.org/wiki/File:KLD_party_logo.png",
+      "author": "Kongres Liberalno-Demokratyczny",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q183351"
+      },
+      "background": "#1a1a1a",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-ko",
+      "file": "assets/library/party-ko.1083124a.svg",
+      "mime": "image/svg+xml",
+      "width": 588,
+      "height": 588,
+      "bytes": 12841,
+      "name": "Koalicja Obywatelska",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Koalicja_Obywatelska_2023_serce.svg",
+      "author": "Koalicja Obywatelska",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1021144"
+      },
+      "background": "#004494",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-konfederacja",
+      "file": "assets/library/party-konfederacja.908ef936.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 10866,
+      "name": "Konfederacja Wolność i Niepodległość",
+      "source": "https://en.wikipedia.org/wiki/File:Logo_of_the_Confederation_Liberty_and_Independence.svg",
+      "author": "Konfederacja Wolność i Niepodległość",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q61568052"
+      },
+      "background": "#122847",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-konfederacja-i-bezpartyjni",
+      "file": "assets/library/party-konfederacja-i-bezpartyjni.2c9e1a4f.webp",
+      "mime": "image/webp",
+      "width": 511,
+      "height": 511,
+      "bytes": 31626,
+      "name": "Konfederacja i Bezpartyjni",
+      "source": "https://files.mypolitics.pl/mypolitics2/public-kib_133001c308.png",
+      "author": "Konfederacja i Bezpartyjni",
+      "licence": "official",
+      "background": "#15253f",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-kpn",
+      "file": "assets/library/party-kpn.613eaaa8.svg",
+      "mime": "image/svg+xml",
+      "width": 174,
+      "height": 174,
+      "bytes": 46367,
+      "name": "Konfederacja Polski Niepodległej",
+      "source": "https://en.wikipedia.org/wiki/File:Logo_of_Konfederacja_Polski_Niepodległej.svg",
+      "author": "Konfederacja Polski Niepodległej",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1361968"
+      },
+      "background": "#d52b1e",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-kpp",
+      "file": "assets/library/party-kpp.fdb4ac75.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 11104,
+      "name": "Komunistyczna Partia Polski",
+      "source": "https://commons.wikimedia.org/wiki/File:Communist_party_of_Poland_(2002).png",
+      "author": "Komunistyczna Partia Polski",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q2080724"
+      },
+      "background": "#d7261e",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-kukiz15",
+      "file": "assets/library/party-kukiz15.2d197524.svg",
+      "mime": "image/svg+xml",
+      "width": 208,
+      "height": 208,
+      "bytes": 2262,
+      "name": "Kukiz'15",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Kukiz'15_(2019).svg",
+      "author": "Kukiz'15",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q20740347"
+      },
+      "background": "#111111",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-libertarianie",
+      "file": "assets/library/party-libertarianie.405a3068.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 7896,
+      "name": "Partia Libertarianie",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/libertarianie.png",
+      "author": "Partia Libertarianie",
+      "licence": "official",
+      "background": "#4d2965",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-mozemy",
+      "file": "assets/library/party-mozemy.138a1830.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 17166,
+      "name": "Możemy!",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/mozemy.png",
+      "author": "Możemy!",
+      "licence": "official",
+      "background": "#ffcc33",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-nop",
+      "file": "assets/library/party-nop.79e307d5.svg",
+      "mime": "image/svg+xml",
+      "width": 4782,
+      "height": 4782,
+      "bytes": 5526,
+      "name": "Narodowe Odrodzenie Polski",
+      "source": "https://commons.wikimedia.org/wiki/File:NOP_Płomień_Symbol.svg",
+      "author": "Narodowe Odrodzenie Polski",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1074046"
+      },
+      "background": "#c8102e",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-nowa-lewica",
+      "file": "assets/library/party-nowa-lewica.dfad743f.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 6482,
+      "name": "Nowa Lewica",
+      "source": "https://lewica.org.pl/",
+      "author": "Nowa Lewica",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q107418166"
+      },
+      "background": "#bb0b2e",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-nowa-nadzieja",
+      "file": "assets/library/party-nowa-nadzieja.cd038a2e.svg",
+      "mime": "image/svg+xml",
+      "width": 354,
+      "height": 354,
+      "bytes": 4029,
+      "name": "Nowa Nadzieja",
+      "source": "https://www.wolnosc.pl/",
+      "author": "Nowa Nadzieja",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q4658512"
+      },
+      "background": "#093354",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-nowoczesna",
+      "file": "assets/library/party-nowoczesna.5f1f29a7.svg",
+      "mime": "image/svg+xml",
+      "width": 149,
+      "height": 149,
+      "bytes": 3295,
+      "name": "Nowoczesna",
+      "source": "https://commons.wikimedia.org/wiki/File:Nowoczesna_logo.svg",
+      "author": "Nowoczesna",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q20738981"
+      },
+      "background": "#005ca9",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-odpowiedzialnosc",
+      "file": "assets/library/party-odpowiedzialnosc.33a4fd01.svg",
+      "mime": "image/svg+xml",
+      "width": 258,
+      "height": 258,
+      "bytes": 553,
+      "name": "Odpowiedzialność",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/odpowiedzialnosc.svg",
+      "author": "Generacja Innowacja",
+      "licence": "own-work",
+      "background": "#ffd200",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-partia-x",
+      "file": "assets/library/party-partia-x.a53d28ca.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 30646,
+      "name": "Partia „X”",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/partia-x.png",
+      "author": "Partia „X”",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q11813084"
+      },
+      "background": "#111111",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-pc",
+      "file": "assets/library/party-pc.5b3229db.svg",
+      "mime": "image/svg+xml",
+      "width": 340,
+      "height": 340,
+      "bytes": 9681,
+      "name": "Porozumienie Centrum",
+      "source": "https://en.wikipedia.org/wiki/File:Logo_of_Porozumienie_Centrum.svg",
+      "author": "Porozumienie Centrum",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1475388"
+      },
+      "background": "#111111",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-pis",
+      "file": "assets/library/party-pis.40dc337e.svg",
+      "mime": "image/svg+xml",
+      "width": 150,
+      "height": 150,
+      "bytes": 2848,
+      "name": "Prawo i Sprawiedliwość",
+      "source": "https://commons.wikimedia.org/wiki/File:Law_and_Order%27s_(PL)_Logo.svg",
+      "author": "Prawo i Sprawiedliwość",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q156874"
+      },
+      "background": "#263778",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-po",
+      "file": "assets/library/party-po.2e91a901.svg",
+      "mime": "image/svg+xml",
+      "width": 108,
+      "height": 108,
+      "bytes": 7228,
+      "name": "Platforma Obywatelska",
+      "source": "https://en.wikipedia.org/wiki/File:Civic_Platform_of_the_Republic_of_Poland_logo.svg",
+      "author": "Platforma Obywatelska",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q156868"
+      },
+      "background": "#f68f2d",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-polexit",
+      "file": "assets/library/party-polexit.cb370f2d.webp",
+      "mime": "image/webp",
+      "width": 137,
+      "height": 137,
+      "bytes": 886,
+      "name": "PolEXIT",
+      "source": "https://commons.wikimedia.org/wiki/File:Polexit_logo_text.png",
+      "author": "PolEXIT",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q126362779"
+      },
+      "background": "#27b04a",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-polska-2050",
+      "file": "assets/library/party-polska-2050.d0ac24dc.svg",
+      "mime": "image/svg+xml",
+      "width": 92,
+      "height": 92,
+      "bytes": 4606,
+      "name": "Polska 2050",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Poland_2050_(2023)_(2050_symbol_cropped).svg",
+      "author": "Polska 2050",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q100979832"
+      },
+      "background": "#fac300",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-porozumienie",
+      "file": "assets/library/party-porozumienie.2bfe9c01.webp",
+      "mime": "image/webp",
+      "width": 432,
+      "height": 432,
+      "bytes": 1440,
+      "name": "Porozumienie",
+      "source": "https://commons.wikimedia.org/wiki/File:Porozumienie_2022.png",
+      "author": "Porozumienie",
+      "licence": "official",
+      "background": "#2b2a7a",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-ppr",
+      "file": "assets/library/party-ppr.a0e6ad8f.svg",
+      "mime": "image/svg+xml",
+      "width": 1517,
+      "height": 1517,
+      "bytes": 36844,
+      "name": "Polska Partia Robotnicza",
+      "source": "https://commons.wikimedia.org/wiki/File:Polish_Workers'_Party_logo.svg",
+      "author": "Polska Partia Robotnicza",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q687409"
+      },
+      "background": "#1a1a1a",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-pps",
+      "file": "assets/library/party-pps.8356f27e.svg",
+      "mime": "image/svg+xml",
+      "width": 705,
+      "height": 705,
+      "bytes": 10211,
+      "name": "Polska Partia Socjalistyczna",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_PPS.svg",
+      "author": "Polska Partia Socjalistyczna",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q210431"
+      },
+      "background": "#cf3535",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-psl",
+      "file": "assets/library/party-psl.6d8fcad3.svg",
+      "mime": "image/svg+xml",
+      "width": 175,
+      "height": 175,
+      "bytes": 3957,
+      "name": "Polskie Stronnictwo Ludowe",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_People's_Party_(2019_color)_(four-leaf_clover_cropped).svg",
+      "author": "Polskie Stronnictwo Ludowe",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q218477"
+      },
+      "background": "#2ed397",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-pzpr",
+      "file": "assets/library/party-pzpr.3a080720.svg",
+      "mime": "image/svg+xml",
+      "width": 482,
+      "height": 482,
+      "bytes": 2117,
+      "name": "Polska Zjednoczona Partia Robotnicza",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_United_Workers'_Party.svg",
+      "author": "Polska Zjednoczona Partia Robotnicza",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q537303"
+      },
+      "background": "#e0392b",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-razem",
+      "file": "assets/library/party-razem.7c45234e.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 6780,
+      "name": "Partia Razem",
+      "source": "https://commons.wikimedia.org/wiki/File:Razem.png",
+      "author": "Partia Razem",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q21006495"
+      },
+      "background": "#870f57",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-rnp",
+      "file": "assets/library/party-rnp.7622ba51.webp",
+      "mime": "image/webp",
+      "width": 462,
+      "height": 462,
+      "bytes": 36716,
+      "name": "Ruch Naprawy Polski",
+      "source": "https://rnp.org.pl/",
+      "author": "Ruch Naprawy Polski",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q124282650"
+      },
+      "background": "#c71522",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-rozwoj-plus",
+      "file": "assets/library/party-rozwoj-plus.5b698dd1.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 11940,
+      "name": "Rozwój Plus",
+      "source": "https://commons.wikimedia.org/wiki/File:Rozw%C3%B3j_Plus_new_logo.png",
+      "author": "Rozwój Plus",
+      "licence": "official",
+      "background": "#202030",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-ruch-bialo-czerwoni",
+      "file": "assets/library/party-ruch-bialo-czerwoni.597ec264.webp",
+      "mime": "image/webp",
+      "width": 452,
+      "height": 452,
+      "bytes": 3522,
+      "name": "Ruch Biało-Czerwoni",
+      "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/ruch-bialo-czerwoni.png",
+      "author": "Ruch Biało-Czerwoni",
+      "licence": "official",
+      "background": "#1d1d1b",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-ruch-narodowy",
+      "file": "assets/library/party-ruch-narodowy.7c7e9ab2.svg",
+      "mime": "image/svg+xml",
+      "width": 1363,
+      "height": 1363,
+      "bytes": 25293,
+      "name": "Ruch Narodowy",
+      "source": "https://commons.wikimedia.org/wiki/File:National_Movement_(Poland)_logo.svg",
+      "author": "Ruch Narodowy",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q16597751"
+      },
+      "background": "#c11f20",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-samoobrona",
+      "file": "assets/library/party-samoobrona.81ed1a08.svg",
+      "mime": "image/svg+xml",
+      "width": 2806,
+      "height": 2806,
+      "bytes": 49295,
+      "name": "Samoobrona Rzeczpospolitej Polskiej",
+      "source": "https://en.wikipedia.org/wiki/File:Samoobrona_Rzeczpospolitej_Polskiej_logo.svg",
+      "author": "Samoobrona Rzeczpospolitej Polskiej",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1128266"
+      },
+      "background": "#1f5da8",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-sld",
+      "file": "assets/library/party-sld.f63c37e1.webp",
+      "mime": "image/webp",
+      "width": 405,
+      "height": 405,
+      "bytes": 15566,
+      "name": "Sojusz Lewicy Demokratycznej",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Democratic_Left_Association.png",
+      "author": "Sojusz Lewicy Demokratycznej",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q953174"
+      },
+      "background": "#e10f1a",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-suwerenna-polska",
+      "file": "assets/library/party-suwerenna-polska.fb04c5fd.webp",
+      "mime": "image/webp",
+      "width": 434,
+      "height": 434,
+      "bytes": 1730,
+      "name": "Suwerenna Polska",
+      "source": "https://commons.wikimedia.org/wiki/File:Suwerenna_Polska_Logo.png",
+      "author": "Suwerenna Polska",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1337891"
+      },
+      "background": "#1d2b4f",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-trzecia-droga",
+      "file": "assets/library/party-trzecia-droga.4438fe23.svg",
+      "mime": "image/svg+xml",
+      "width": 326,
+      "height": 326,
+      "bytes": 3617,
+      "name": "Trzecia Droga",
+      "source": "https://commons.wikimedia.org/wiki/File:Trzecia_Droga_logo2.svg",
+      "author": "Trzecia Droga",
+      "licence": "official",
+      "background": "#3a5264",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-ud",
+      "file": "assets/library/party-ud.4f6755e6.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 11740,
+      "name": "Unia Demokratyczna",
+      "source": "https://commons.wikimedia.org/wiki/File:Unia_demokratyczna_logo.png",
+      "author": "Unia Demokratyczna",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1476149"
+      },
+      "background": "#33348e",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-ued",
+      "file": "assets/library/party-ued.ef1b6154.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 23432,
+      "name": "Unia Europejskich Demokratów",
+      "source": "https://commons.wikimedia.org/wiki/File:Unia_Europejskich_Demokratów.jpg",
+      "author": "Unia Europejskich Demokratów",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q28042832"
+      },
+      "background": "#0e4193",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-unia-centrum",
+      "file": "assets/library/party-unia-centrum.22202906.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 7114,
+      "name": "Unia Centrum",
+      "source": "https://commons.wikimedia.org/wiki/File:Unia_Centrum.png",
+      "author": "Unia Centrum",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q138337619"
+      },
+      "background": "#003070",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-unia-pracy",
+      "file": "assets/library/party-unia-pracy.8eba1474.svg",
+      "mime": "image/svg+xml",
+      "width": 709,
+      "height": 709,
+      "bytes": 6102,
+      "name": "Unia Pracy",
+      "source": "https://commons.wikimedia.org/wiki/File:Arbeitsunion-Logo.svg",
+      "author": "Unia Pracy",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1506868"
+      },
+      "background": "#000000",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-upr",
+      "file": "assets/library/party-upr.d19c88f9.svg",
+      "mime": "image/svg+xml",
+      "width": 35,
+      "height": 35,
+      "bytes": 5714,
+      "name": "Unia Polityki Realnej",
+      "source": "https://commons.wikimedia.org/wiki/File:UPR_logo_2.svg",
+      "author": "Unia Polityki Realnej",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q1270771"
+      },
+      "background": "#021c45",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-us-democratic",
+      "file": "assets/library/party-us-democratic.da1342ae.svg",
+      "mime": "image/svg+xml",
+      "width": 507,
+      "height": 507,
+      "bytes": 8299,
+      "name": "Democratic Party",
+      "source": "https://commons.wikimedia.org/wiki/File:Democratic_Party_(United_States)_logo_(traditional).svg",
+      "author": "Democratic Party",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q29552"
+      },
+      "background": "#031bbb",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-us-republican",
+      "file": "assets/library/party-us-republican.9deddcd4.svg",
+      "mime": "image/svg+xml",
+      "width": 346,
+      "height": 346,
+      "bytes": 2319,
+      "name": "Republican Party",
+      "source": "https://commons.wikimedia.org/wiki/File:Republican_Disc.svg",
+      "author": "Republican Party",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q29468"
+      },
+      "background": "#e4202c",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-wiosna",
+      "file": "assets/library/party-wiosna.928d70b7.svg",
+      "mime": "image/svg+xml",
+      "width": 22,
+      "height": 22,
+      "bytes": 614,
+      "name": "Wiosna",
+      "source": "https://commons.wikimedia.org/wiki/File:Wiosna_Biały.svg",
+      "author": "Wiosna",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q61452057"
+      },
+      "background": "#4f2b8b",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-wolnosciowcy",
+      "file": "assets/library/party-wolnosciowcy.3bb44ccf.svg",
+      "mime": "image/svg+xml",
+      "width": 460,
+      "height": 460,
+      "bytes": 1263,
+      "name": "Wolnościowcy",
+      "source": "https://commons.wikimedia.org/wiki/File:Wolnościowcy_03.svg",
+      "author": "Wolnościowcy",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q112094861"
+      },
+      "background": "#35134f",
+      "added": "2026-12-12"
+    },
+    {
+      "id": "party-zieloni",
+      "file": "assets/library/party-zieloni.357835e2.svg",
+      "mime": "image/svg+xml",
+      "width": 595,
+      "height": 595,
+      "bytes": 5176,
+      "name": "Zieloni",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Zielonii_2023.svg",
+      "author": "Zieloni",
+      "licence": "official",
+      "refs": {
+        "wikidata": "Q199007"
+      },
+      "background": "#006b54",
+      "added": "2026-12-12"
+    }
+  ]
 }
