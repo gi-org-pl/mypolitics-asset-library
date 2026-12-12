@@ -36,13 +36,19 @@ on:
         type: choice
         options:
           - CC0-1.0
+          - CC-BY-2.0
           - CC-BY-3.0
+          - CC-BY-3.0-PL
           - CC-BY-4.0
+          - CC-BY-SA-2.0
+          - CC-BY-SA-2.5-PL
           - CC-BY-SA-3.0
+          - CC-BY-SA-3.0-PL
           - CC-BY-SA-4.0
           - official
           - own-work
           - public-domain
+          - sejm
       name:
         description: 'Name shown in the apps: in English, or a proper name as it is spelled (Prawo i Sprawiedliwość)'
         required: true
