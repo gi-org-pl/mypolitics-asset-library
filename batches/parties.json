@@ -153,7 +153,7 @@
     {
       "id": "party-konfederacja",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/en/d/df/Logo_of_the_Confederation_Liberty_and_Independence.svg",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/d0c09bc52378c1a4360171c4015f1f7c87c8f7bb/sources/edited/konfederacja.png",
       "source": "https://en.wikipedia.org/wiki/File:Logo_of_the_Confederation_Liberty_and_Independence.svg",
       "author": "Konfederacja Wolność i Niepodległość",
       "licence": "official",
@@ -162,8 +162,7 @@
       "background": "#122847",
       "refs": {
         "wikidata": "Q61568052"
-      },
-      "crop": "0,0.04,0.94,0.56"
+      }
     },
     {
       "id": "party-nowa-nadzieja",
@@ -213,14 +212,13 @@
     {
       "id": "party-kkp",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Confederation_of_the_Polish_Crown_logo.png",
-      "source": "https://commons.wikimedia.org/wiki/File:Confederation_of_the_Polish_Crown_logo.png",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/d0c09bc52378c1a4360171c4015f1f7c87c8f7bb/sources/edited/kkp.png",
+      "source": "https://konfederacjakoronypolskiej.pl/",
       "author": "Konfederacja Korony Polskiej",
       "licence": "official",
       "name": "Konfederacja Korony Polskiej",
       "shape": "square",
       "background": "#0b1f3a",
-      "crop": "0.085,0.12,0.15,0.8",
       "refs": {
         "wikidata": "Q80578532"
       }
@@ -275,14 +273,13 @@
     {
       "id": "party-aws",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/en/0/02/Logo_of_Akcja_Wyborcza_Solidarno%C5%9B%C4%87.svg",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/d0c09bc52378c1a4360171c4015f1f7c87c8f7bb/sources/edited/aws.png",
       "source": "https://en.wikipedia.org/wiki/File:Logo_of_Akcja_Wyborcza_Solidarność.svg",
       "author": "Akcja Wyborcza Solidarność",
       "licence": "official",
       "name": "Akcja Wyborcza Solidarność",
       "shape": "square",
       "background": "#ed1c24",
-      "crop": "0.2,0.1,0.6,0.62",
       "refs": {
         "wikidata": "Q416916"
       },
@@ -305,14 +302,13 @@
     {
       "id": "party-konfederacja-i-bezpartyjni",
       "kind": "party",
-      "file_url": "https://files.mypolitics.pl/mypolitics2/public-kib_133001c308.png",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/d0c09bc52378c1a4360171c4015f1f7c87c8f7bb/sources/edited/konfederacja-i-bezpartyjni.png",
       "source": "https://files.mypolitics.pl/mypolitics2/public-kib_133001c308.png",
       "author": "Konfederacja i Bezpartyjni",
       "licence": "official",
       "name": "Konfederacja i Bezpartyjni",
       "shape": "square",
-      "background": "#15253f",
-      "crop": "0.3,0.17,0.4,0.33"
+      "background": "#15253f"
     },
     {
       "id": "party-kld",
@@ -632,14 +628,13 @@
     {
       "id": "party-federacja-dla-rzeczypospolitej",
       "kind": "party",
-      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/federacja-dla-rzeczypospolitej.png",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/d0c09bc52378c1a4360171c4015f1f7c87c8f7bb/sources/edited/federacja-dla-rzeczypospolitej.png",
       "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/federacja-dla-rzeczypospolitej.png",
       "author": "Federacja dla Rzeczypospolitej",
       "licence": "official",
       "name": "Federacja dla Rzeczypospolitej",
       "shape": "square",
       "background": "#0e2141",
-      "crop": "0.27,0.18,0.46,0.66",
       "refs": {
         "wikidata": "Q94518282"
       }
@@ -647,26 +642,24 @@
     {
       "id": "party-libertarianie",
       "kind": "party",
-      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/libertarianie.png",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/d0c09bc52378c1a4360171c4015f1f7c87c8f7bb/sources/edited/libertarianie.png",
       "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/libertarianie.png",
       "author": "Partia Libertarianie",
       "licence": "official",
       "name": "Partia Libertarianie",
       "shape": "square",
-      "background": "#4d2965",
-      "crop": "0.08,0.22,0.84,0.56"
+      "background": "#4d2965"
     },
     {
       "id": "party-mozemy",
       "kind": "party",
-      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/mozemy.png",
+      "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/d0c09bc52378c1a4360171c4015f1f7c87c8f7bb/sources/edited/mozemy.png",
       "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/31576231c3b75f6f80ef23dbc684beb618dc528a/sources/mozemy.png",
       "author": "Możemy!",
       "licence": "official",
       "name": "Możemy!",
       "shape": "square",
-      "background": "#ffcc33",
-      "crop": "0.15,0.12,0.73,0.52"
+      "background": "#ffcc33"
     },
     {
       "id": "party-partia-x",
