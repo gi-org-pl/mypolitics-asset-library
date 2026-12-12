@@ -550,11 +550,12 @@
       "licence": "official",
       "name": "Unia Europejskich Demokratów",
       "shape": "square",
-      "background": "#ffffff",
+      "background": "#0e4193",
       "refs": {
         "wikidata": "Q28042832"
       },
-      "white_background": true
+      "knockout": true,
+      "recolour": "#0e4193:#ffffff"
     },
     {
       "id": "party-upr",
