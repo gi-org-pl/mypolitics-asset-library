@@ -163,7 +163,7 @@
       "refs": {
         "wikidata": "Q61568052"
       },
-      "crop": "0,0,1,0.74"
+      "crop": "0,0.04,0.94,0.56"
     },
     {
       "id": "party-nowa-nadzieja",
@@ -470,8 +470,7 @@
       "background": "#c71522",
       "refs": {
         "wikidata": "Q124282650"
-      },
-      "padding": 0.04
+      }
     },
     {
       "id": "party-samoobrona",
@@ -640,7 +639,7 @@
       "name": "Federacja dla Rzeczypospolitej",
       "shape": "square",
       "background": "#0e2141",
-      "crop": "0.27,0.2,0.46,0.58",
+      "crop": "0.27,0.18,0.46,0.66",
       "refs": {
         "wikidata": "Q94518282"
       }
