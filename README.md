@@ -108,7 +108,11 @@ For more than a few assets, the [`add-assets`](.github/workflows/add-assets.yaml
    opens the pull request of each branch. An asset that fails does not stop the others; the run is marked as failed
    and the summary says why. Entries that are already in the library with the same file and data are skipped.
 
-4. Delete the branch with the list once the pull requests are merged.
+4. A branch that the workflow pushes again (a run for the same batch) updates its open pull request, but GitHub does
+   not start the checks for a push made by a workflow. Close and reopen the pull request, from the page or with
+   `gh pr close <number> && gh pr reopen <number>`, so that `integrate` checks it and fills its Preview section.
+
+5. Delete the branch with the list once the pull requests are merged.
 
 **Two pull requests change the same kind** and the second one has a conflict after the first is merged: run the
 workflow for the second asset again. It starts from the current `main`.
