@@ -3,8 +3,8 @@ import { appendSummary } from './infra/github/actions.client.ts';
 import { changedAssets } from './service/manifest/changes.service.ts';
 import { readManifestTexts } from './service/manifest/manifest.service.ts';
 import {
+  previewDescription,
   previewTable,
-  withPreview,
 } from './service/preview/preview.service.ts';
 import type { ManifestFile } from './types/asset.ts';
 
@@ -41,8 +41,8 @@ async function main(): Promise<void> {
   const manifests = (await readManifestTexts()).map(
     ({ text }) => JSON.parse(text) as ManifestFile,
   );
-  const table = previewTable(changedAssets(manifests, values.base));
-  await appendSummary(table);
+  const assets = changedAssets(manifests, values.base);
+  await appendSummary(previewTable(assets));
 
   const number = values['pull-request'];
   const repository = process.env.GITHUB_REPOSITORY;
@@ -52,7 +52,8 @@ async function main(): Promise<void> {
 
   const path = `repos/${repository}/pulls/${number}`;
   const pullRequest = (await (await github(path)).json()) as PullRequest;
-  const body = withPreview(pullRequest.body ?? '', table);
+  const summaryUrl = `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${repository}/actions/runs/${process.env.GITHUB_RUN_ID ?? ''}`;
+  const body = previewDescription(pullRequest.body ?? '', assets, summaryUrl);
   if (body !== pullRequest.body) {
     await github(path, { method: 'PATCH', body: JSON.stringify({ body }) });
     console.log(`Updated the preview of pull request #${number}.`);

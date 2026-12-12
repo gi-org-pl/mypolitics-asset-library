@@ -19,7 +19,7 @@ export const LIMITS = {
   logoPadding: 0.06,
   tileContentRadius: 0.42,
   photoSide: 512,
-  photoMinSide: 128,
+  photoMinSide: 100,
   logoMinSide: 64,
   idLength: 64,
 } as const;

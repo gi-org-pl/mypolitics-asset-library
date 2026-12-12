@@ -114,14 +114,24 @@ describe('normalise', () => {
     assert.deepEqual([file.width, file.height], [300, 300]);
   });
 
+  it('keeps a Sejm-sized photo of 110x137 at 110 px', async () => {
+    const file = await normalise(await noise(110, 137), {
+      format: 'photo',
+      shape: 'square',
+      removeBackground: false,
+    });
+
+    assert.deepEqual([file.width, file.height], [110, 110]);
+  });
+
   it('refuses a photo below the minimum size', async () => {
     await assert.rejects(
-      normalise(await noise(100, 100), {
+      normalise(await noise(90, 120), {
         format: 'photo',
         shape: 'square',
         removeBackground: false,
       }),
-      /at least 128 px/,
+      /at least 100 px/,
     );
   });
 

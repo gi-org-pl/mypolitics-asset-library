@@ -218,6 +218,16 @@ describe('validateAsset', () => {
     );
   });
 
+  it('keeps the sejm licence for photos of people', () => {
+    assert.deepEqual(
+      validateAsset(
+        asset({ licence: 'sejm', author: 'Kancelaria Sejmu' }),
+        'flag',
+      ),
+      ['flag-eu: the licence sejm is only for person assets.'],
+    );
+  });
+
   it('accepts references to other systems', () => {
     assert.deepEqual(
       validateAsset(asset({ refs: { sejm: '10/123' } }), 'flag'),

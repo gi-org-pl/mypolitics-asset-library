@@ -178,7 +178,7 @@ a batch list); `default` takes the default of the kind from [the table above](#k
 | logo   | SVG, or PNG, JPEG or WebP | An SVG optimised with SVGO; a raster image as WebP fitted within 512x512 px, never enlarged | The whole logo centred on a transparent square with a margin of 6% on each side: an SVG gets a square view box, a raster image becomes a WebP square of at most 512 px |
 | photo  | PNG, JPEG or WebP         | WebP, the whole photo fitted within 512x512 px, never enlarged                              | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is)                                                                         |
 
-Logos are at most 200 KB and at least 64 px on their longer side; photos at most 100 KB and at least 128 px on their
+Logos are at most 200 KB and at least 64 px on their longer side; photos at most 100 KB and at least 100 px on their
 shorter side. A `square` logo is never cut by the square itself; `crop` keeps only a part of the file, chosen by the
 person who adds it. Prefer SVG for logos. Animated images, scripts, event handlers and links to other files inside an
 SVG are refused.
@@ -237,20 +237,32 @@ the SHA-256 of the stored file. A key is never overwritten: files are uploaded w
 Every asset has a source and a licence, and the library takes only what it may publish. When in doubt, do not add
 the file and ask.
 
-| Licence         | When                                                                                                                                                             | Author   |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `CC0-1.0`       | The author waived all rights (CC0 1.0)                                                                                                                           | optional |
-| `CC-BY-3.0`     | CC BY 3.0                                                                                                                                                        | required |
-| `CC-BY-4.0`     | CC BY 4.0                                                                                                                                                        | required |
-| `CC-BY-SA-3.0`  | CC BY-SA 3.0                                                                                                                                                     | required |
-| `CC-BY-SA-4.0`  | CC BY-SA 4.0                                                                                                                                                     | required |
-| `official`      | Official documents, materials, signs and symbols, such as flags and the logos of institutions and parties (art. 4 of the Polish Copyright Act); not for `person` | optional |
-| `own-work`      | Made by Generacja Innowacja                                                                                                                                      | optional |
-| `public-domain` | The work is in the public domain, as its source states                                                                                                           | optional |
+| Licence           | When                                                                                                                                                             | Author   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `CC0-1.0`         | The author waived all rights (CC0 1.0)                                                                                                                           | optional |
+| `CC-BY-2.0`       | CC BY 2.0                                                                                                                                                        | required |
+| `CC-BY-3.0`       | CC BY 3.0                                                                                                                                                        | required |
+| `CC-BY-3.0-PL`    | CC BY 3.0 PL                                                                                                                                                     | required |
+| `CC-BY-4.0`       | CC BY 4.0                                                                                                                                                        | required |
+| `CC-BY-SA-2.0`    | CC BY-SA 2.0                                                                                                                                                     | required |
+| `CC-BY-SA-2.5-PL` | CC BY-SA 2.5 PL                                                                                                                                                  | required |
+| `CC-BY-SA-3.0`    | CC BY-SA 3.0                                                                                                                                                     | required |
+| `CC-BY-SA-3.0-PL` | CC BY-SA 3.0 PL                                                                                                                                                  | required |
+| `CC-BY-SA-4.0`    | CC BY-SA 4.0                                                                                                                                                     | required |
+| `official`        | Official documents, materials, signs and symbols, such as flags and the logos of institutions and parties (art. 4 of the Polish Copyright Act); not for `person` | optional |
+| `own-work`        | Made by Generacja Innowacja                                                                                                                                      | optional |
+| `public-domain`   | The work is in the public domain, as its source states                                                                                                           | optional |
+| `sejm`            | A photo of an MP from the Sejm API, which the Sejm lets everyone use free of charge with the author named; only for `person` (see below)                         | required |
 
 - **The source** is the page that states the licence, not a search result or another site that copied the file.
 - **Photos of people** need a free licence from their source (on Wikimedia Commons, usually CC BY or CC BY-SA, with
   the author as the page names them). A photo from a news site, a social network or a search engine is not free.
+- **Photos of MPs** come, in this order, from a photo the quizzes of myPolitics already use, when its source and
+  licence are known; from Wikimedia Commons; from the Sejm API (`https://api.sejm.gov.pl/sejm/term10/MP/<id>/photo`,
+  licence `sejm`, author `Kancelaria Sejmu`); or from another site only where it states a licence that allows this
+  use. The Sejm lets everyone use the photos of its information system free of charge with the author named; its
+  terms say nothing about changing them, which removing the background does, so these entries are marked in their
+  pull request. The Sejm API photos are 110x137 px, so photos may be as small as 100 px on their shorter side.
 - **Apps credit the author** of every asset whose licence requires it; `index.json` says which licences do.
 - Other licences need a decision first; adding one means adding it to
   [`src/config/licences.ts`](src/config/licences.ts), to the `licence` options of the workflow and to this table.
@@ -320,7 +332,8 @@ The `integrate` workflow runs on every pull request:
 - `preview`: puts a table of every added or changed asset, with its picture from `files.mypolitics.pl`, into the
   description of the pull request, between the `preview` markers of the
   [template](.github/pull_request_template.md), or in a new section at its end. It runs again on every push, so the
-  table always shows the current state.
+  table always shows the current state. When the table does not fit into a description (65,536 characters, about 200
+  assets), the description shows only the pictures and links to the summary of the check, which has the whole table.
 
 ## Where the rest is
 
