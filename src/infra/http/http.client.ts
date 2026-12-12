@@ -9,6 +9,46 @@ export type FetchedFile = {
   cacheControl: string | null;
 };
 
+const RETRY_STATUSES = new Set([429, 503]);
+
+export type Sleeper = (milliseconds: number) => Promise<void>;
+
+export type Fetcher = (url: URL) => Promise<Response>;
+
+function wait(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+export function retryDelay(retryAfter: string | null, attempt: number): number {
+  const seconds = Number(retryAfter);
+  const requested =
+    Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0;
+  return Math.min(
+    LIMITS.retryMaxDelayMs,
+    Math.max(requested, LIMITS.retryBaseDelayMs * 2 ** attempt),
+  );
+}
+
+export async function fetchWithRetry(
+  url: URL,
+  fetcher: Fetcher = (target) =>
+    fetch(target, {
+      redirect: 'follow',
+      headers: { 'user-agent': USER_AGENT },
+      signal: AbortSignal.timeout(LIMITS.downloadTimeoutMs),
+    }),
+  sleep: Sleeper = wait,
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetcher(url);
+    if (!RETRY_STATUSES.has(response.status) || attempt >= LIMITS.retries) {
+      return response;
+    }
+    await response.body?.cancel();
+    await sleep(retryDelay(response.headers.get('retry-after'), attempt));
+  }
+}
+
 export async function fetchFile(
   url: string,
   maxBytes = LIMITS.downloadBytes,
@@ -20,11 +60,7 @@ export async function fetchFile(
     );
   }
 
-  const response = await fetch(parsed, {
-    redirect: 'follow',
-    headers: { 'user-agent': USER_AGENT },
-    signal: AbortSignal.timeout(LIMITS.downloadTimeoutMs),
-  });
+  const response = await fetchWithRetry(parsed);
   if (!response.ok || !response.body) {
     throw new Error(
       `${url} answered ${response.status} ${response.statusText}.`,

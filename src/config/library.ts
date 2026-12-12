@@ -13,6 +13,9 @@ export const MANIFEST_CACHE_CONTROL = 'public, max-age=300';
 export const LIMITS = {
   downloadBytes: 10 * 1024 * 1024,
   downloadTimeoutMs: 30_000,
+  retries: 5,
+  retryBaseDelayMs: 5_000,
+  retryMaxDelayMs: 60_000,
   logoBytes: 200 * 1024,
   photoBytes: 100 * 1024,
   logoMaxSide: 512,
