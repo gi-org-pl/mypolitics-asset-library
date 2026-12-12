@@ -41,12 +41,13 @@ A file is public as soon as step 1 uploads it, but the apps learn about it only 
     | `author`   | Who to credit; required by the CC BY licences                                                  |
     | `licence`  | One of [the licences](#licences)                                                               |
     | `name`     | Name the apps show: in English, or a proper name as it is spelled (`Prawo i Sprawiedliwość`)   |
+    | `refs`     | Ids of the same thing in other systems, optional (see [References](#references))               |
 
 3. Open the run. Its summary shows the uploaded file, the manifest entry and how to open the pull request: a link
    that opens it on GitHub, or the command for the GitHub CLI:
 
     ```shell
-    gh pr create -R gi-org-pl/mypolitics-asset-library --base main --head asset/<id> --fill
+    gh pr create -R gi-org-pl/mypolitics-asset-library --base main --head asset/<id>       --title 'feat: Add <id> to the asset library' --body 'Added by <address of the run>'
     ```
 
     The workflow cannot open the pull request itself: GitHub Actions may not create pull requests in this
@@ -60,6 +61,44 @@ the workflow and opens the pull request.
 
 **A run fails** with a message that says what is wrong with the input or the file; fix it and run it again. Running
 it again for the same id replaces the branch `asset/<id>` and so also updates an open pull request.
+
+## Adding many assets
+
+For more than a few assets, the [`add-assets`](.github/workflows/add-assets.yaml) workflow takes a list:
+
+1. Push a branch with the list, such as `batch/parties` with `batches/parties.json`:
+
+    ```json
+    {
+        "assets": [
+            {
+                "id": "party-razem",
+                "kind": "party",
+                "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Razem.png",
+                "source": "https://commons.wikimedia.org/wiki/File:Razem.png",
+                "author": "Partia Razem",
+                "licence": "official",
+                "name": "Partia Razem",
+                "refs": { "wikidata": "Q21006495" }
+            }
+        ]
+    }
+    ```
+
+    The fields are the inputs of `add-asset`; `source`, `author` and `refs` are optional.
+
+2. Run **add-assets** on `main` with the branch, the path of the list and a name for the batch:
+
+    ```shell
+    gh workflow run add-assets.yaml -R gi-org-pl/mypolitics-asset-library       -f list_branch=batch/parties -f list_path=batches/parties.json -f batch=parties
+    ```
+
+3. Every asset goes through the same checks as with `add-asset`. The run uploads the files that pass, pushes one
+   branch per kind, `assets/<batch>-<kind>`, and its summary lists every asset with its result and the command that
+   opens the pull request of each branch. An asset that fails does not stop the others; the run is marked as failed
+   and the summary says why. Entries that are already in the library with the same file and data are skipped.
+
+4. Delete the branch with the list once the pull requests are merged.
 
 **Two pull requests change the same kind** and the second one has a conflict after the first is merged: run the
 workflow for the second asset again. It starts from the current `main`.
@@ -89,6 +128,18 @@ Every asset has one name, the one the apps show. It is in English, unless it is 
 is spelled in its own language: `Flag of the European Union`, but `Prawo i Sprawiedliwość` and `Donald Tusk`. The
 manifest has no translated names.
 
+### References
+
+`refs` links an asset to the same thing in other systems, so that an app can find it by its own id: the 123rd MP of
+the 10th term of the Sejm is `"refs": { "sejm": "10/123" }`, a party on Wikidata is `"refs": { "wikidata": "Q156874" }`.
+The keys are lowercase system names and the values ids without spaces; a new system needs no change in this
+repository. In the workflow input they are written as `sejm=10/123,wikidata=Q42`.
+
+| System     | Id                                                           |
+| ---------- | ------------------------------------------------------------ |
+| `sejm`     | `<term>/<MP id>` of the [Sejm API](https://api.sejm.gov.pl/) |
+| `wikidata` | The Wikidata item, such as `Q156874`                         |
+
 ### Kinds
 
 | Kind           | What it is                                                                                  | Format |
@@ -109,12 +160,14 @@ checks fail if the first three differ.
 
 ### Files
 
-| Format | Accepted input            | Stored as                                                                                                                                  |
-| ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| logo   | SVG, or PNG, JPEG or WebP | SVG optimised with SVGO, at most 200 KB; a raster image as WebP fitted within 512x512 px without enlarging, at most 200 KB; at least 64 px |
-| photo  | PNG, JPEG or WebP         | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is), at most 100 KB; at least 128 px            |
+| Format | Accepted input            | Stored as                                                                                                                                                                                                                                                      |
+| ------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| logo   | SVG, or PNG, JPEG or WebP | The whole logo centred on a transparent square, with a margin of 6% on each side. An SVG is optimised with SVGO and gets a square view box, at most 200 KB; a raster image becomes WebP, at most 512x512 px and never enlarged, at most 200 KB; at least 64 px |
+| photo  | PNG, JPEG or WebP         | WebP square, cropped around the most interesting part, 512x512 px (smaller if the original is), at most 100 KB; at least 128 px                                                                                                                                |
 
-Prefer SVG for logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
+Every asset is square, so the apps can show any of them in the same frame. A logo is never cropped, because its text
+would be cut; when a party or an organisation has a square mark of its own that it uses alone (an avatar, a
+favicon), that mark can be added as the asset instead. Prefer SVG for logos. Animated images, scripts, event handlers and links to other files inside an SVG are refused.
 
 Each file is stored as `assets/library/<id>.<hash>.<ext>`, where `<hash>` is the first 8 hexadecimal characters of
 the SHA-256 of the stored file. A key is never overwritten: files are uploaded with `If-None-Match: *` and with
@@ -180,14 +233,15 @@ Each kind has its own file in [`manifest/`](manifest), sorted by id, with the sc
     "assets": [
         {
             "id": "flag-eu",
-            "file": "assets/library/flag-eu.4e0fae68.svg",
+            "file": "assets/library/flag-eu.06b08d29.svg",
             "mime": "image/svg+xml",
-            "width": 900,
-            "height": 600,
-            "bytes": 661,
+            "width": 1023,
+            "height": 1023,
+            "bytes": 708,
             "name": "Flag of the European Union",
             "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
             "licence": "public-domain",
+            "refs": { "wikidata": "Q458" },
             "added": "2026-12-12"
         }
     ]

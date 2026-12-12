@@ -6,6 +6,7 @@ import {
   findUnsafeSvgContent,
   normalise,
   readImageInfo,
+  squareSvg,
 } from './normalisation.service.ts';
 
 const SVG = Buffer.from(
@@ -36,14 +37,22 @@ function plain(width: number, height: number): Promise<Buffer> {
 }
 
 describe('normalise', () => {
-  it('optimises an SVG logo and keeps its size', async () => {
+  it('optimises an SVG logo and centres it on a square with a margin', async () => {
     const file = await normalise(SVG, 'logo');
 
     assert.equal(file.mime, 'image/svg+xml');
     assert.equal(file.extension, 'svg');
-    assert.equal(file.width, 300);
-    assert.equal(file.height, 200);
-    assert.ok(file.data.length < SVG.length);
+    assert.equal(file.width, 341);
+    assert.equal(file.height, 341);
+    assert.match(
+      file.data.toString(),
+      /^<svg[^>]* width="341" height="341" viewBox="-20.455 -70.455 340.909 340.909"/,
+    );
+    assert.deepEqual(await readImageInfo(file.data), {
+      format: 'svg',
+      width: 341,
+      height: 341,
+    });
     assert.doesNotMatch(file.data.toString(), /comment|<\?xml/);
     assert.equal(file.hash, contentHash(file.data));
     assert.match(file.hash, /^[0-9a-f]{8}$/);
@@ -84,17 +93,22 @@ describe('normalise', () => {
     );
   });
 
-  it('fits a raster logo within 512 px and keeps its proportions', async () => {
+  it('fits a raster logo into a transparent 512 px square', async () => {
     const file = await normalise(await plain(1000, 500), 'logo');
 
     assert.equal(file.mime, 'image/webp');
-    assert.deepEqual([file.width, file.height], [512, 256]);
+    assert.deepEqual([file.width, file.height], [512, 512]);
+    const corner = await sharp(file.data)
+      .extract({ left: 0, top: 0, width: 1, height: 1 })
+      .raw()
+      .toBuffer();
+    assert.equal(corner[3], 0);
   });
 
-  it('does not enlarge a small logo', async () => {
+  it('does not enlarge a small logo, only makes it square', async () => {
     const file = await normalise(await plain(200, 100), 'logo');
 
-    assert.deepEqual([file.width, file.height], [200, 100]);
+    assert.deepEqual([file.width, file.height], [227, 227]);
   });
 
   it('refuses files that are not images', async () => {
@@ -143,5 +157,27 @@ describe('findUnsafeSvgContent', () => {
       ),
       undefined,
     );
+  });
+});
+
+describe('squareSvg', () => {
+  it('adds a view box when the SVG has only a size', () => {
+    assert.deepEqual(
+      squareSvg('<svg width="40" height="20"><g/></svg>', 40, 20),
+      {
+        side: 45,
+        svg: '<svg width="45" height="45" viewBox="-2.727 -12.727 45.455 45.455"><g/></svg>',
+      },
+    );
+  });
+
+  it('keeps the origin of an existing view box', () => {
+    const { svg } = squareSvg(
+      '<svg viewBox="10 10 100 50" width="200"><g/></svg>',
+      200,
+      100,
+    );
+
+    assert.match(svg, /viewBox="3.182 -21.818 113.636 113.636"/);
   });
 });

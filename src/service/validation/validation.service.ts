@@ -74,16 +74,20 @@ export function validateAsset(asset: Asset, kind: string): string[] {
     );
   }
 
+  if (asset.width !== asset.height) {
+    errors.push(
+      `${prefix} every asset is square, not ${asset.width}x${asset.height}.`,
+    );
+  }
+
   if (isKindName(kind)) {
     const format = KINDS[kind].format;
     if (format === 'photo') {
       if (asset.mime !== 'image/webp') {
         errors.push(`${prefix} a photo has to be a WebP file.`);
       }
-      if (asset.width !== asset.height || asset.width > LIMITS.photoSide) {
-        errors.push(
-          `${prefix} a photo has to be square and at most ${LIMITS.photoSide} px.`,
-        );
+      if (asset.width > LIMITS.photoSide) {
+        errors.push(`${prefix} a photo is at most ${LIMITS.photoSide} px.`);
       }
       if (asset.bytes > LIMITS.photoBytes) {
         errors.push(
@@ -96,7 +100,7 @@ export function validateAsset(asset: Asset, kind: string): string[] {
         Math.max(asset.width, asset.height) > LIMITS.logoMaxSide
       ) {
         errors.push(
-          `${prefix} a raster logo is at most ${LIMITS.logoMaxSide} px on its longer side.`,
+          `${prefix} a raster logo is at most ${LIMITS.logoMaxSide} px.`,
         );
       }
       if (asset.bytes > LIMITS.logoBytes) {

@@ -1,17 +1,4 @@
 {
   "kind": "flag",
-  "assets": [
-    {
-      "id": "flag-eu",
-      "file": "assets/library/flag-eu.4e0fae68.svg",
-      "mime": "image/svg+xml",
-      "width": 900,
-      "height": 600,
-      "bytes": 661,
-      "name": "Flag of the European Union",
-      "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
-      "licence": "public-domain",
-      "added": "2026-12-12"
-    }
-  ]
+  "assets": []
 }

@@ -14,6 +14,7 @@ export const LIMITS = {
   logoBytes: 200 * 1024,
   photoBytes: 100 * 1024,
   logoMaxSide: 512,
+  logoPadding: 0.06,
   photoSide: 512,
   photoMinSide: 128,
   logoMinSide: 64,

@@ -47,6 +47,10 @@ on:
         description: 'Name shown in the apps: in English, or a proper name as it is spelled (Prawo i Sprawiedliwość)'
         required: true
         type: string
+      refs:
+        description: 'Ids in other systems, as system=id pairs separated by commas, such as sejm=10/123 (optional)'
+        required: false
+        type: string
 
 concurrency:
   group: add-asset-${{ inputs.id }}
@@ -87,6 +91,7 @@ jobs:
           INPUT_AUTHOR: ${{ inputs.author }}
           INPUT_LICENCE: ${{ inputs.licence }}
           INPUT_NAME: ${{ inputs.name }}
+          INPUT_REFS: ${{ inputs.refs }}
       - name: 'Configure AWS credentials'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
@@ -127,6 +132,8 @@ jobs:
       - name: 'Show how to open the pull request'
         env:
           BRANCH: asset/${{ inputs.id }}
+          TITLE: ${{ steps.asset.outputs.title }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
             echo '### Next step'
@@ -137,6 +144,6 @@ jobs:
             echo 'or with the GitHub CLI:'
             echo
             echo '```shell'
-            echo "gh pr create -R $GITHUB_REPOSITORY --base main --head $BRANCH --fill"
+            echo "gh pr create -R $GITHUB_REPOSITORY --base main --head $BRANCH --title '$TITLE' --body 'Added by $RUN_URL'"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

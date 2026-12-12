@@ -1,0 +1,119 @@
+name: add-assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      list_branch:
+        description: 'Branch of this repository that holds the list'
+        required: true
+        type: string
+      list_path:
+        description: 'Path of the list in that branch, such as batches/parties.json'
+        required: true
+        type: string
+      batch:
+        description: 'Name of the batch, lowercase words joined with "-"; the branches are assets/<batch>-<kind>'
+        required: true
+        type: string
+
+concurrency:
+  group: add-assets-${{ inputs.batch }}
+
+env:
+  AWS_REGION: eu-central-1
+  BUCKET: mypolitics-assets
+  ROLE: arn:aws:iam::905418349549:role/mypolitics-asset-library-github-upload
+
+jobs:
+  add:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: production
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: 'Install dependencies'
+        run: 'npm ci'
+      - name: 'Read the list'
+        env:
+          LIST_BRANCH: ${{ inputs.list_branch }}
+          LIST_PATH: ${{ inputs.list_path }}
+        run: |
+          mkdir -p out
+          git fetch --depth=1 origin "refs/heads/$LIST_BRANCH"
+          git show "FETCH_HEAD:$LIST_PATH" > out/list.json
+      - name: 'Download, check and normalise the files, and add them to the manifest'
+        id: assets
+        run: 'node src/add-assets.ts out/list.json'
+        env:
+          BATCH_NAME: ${{ inputs.batch }}
+      - name: 'Configure AWS credentials'
+        if: steps.assets.outputs.kinds != ''
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: 'Upload the files'
+        if: steps.assets.outputs.kinds != ''
+        run: |
+          while IFS=$'\t' read -r key file mime; do
+            if output=$(aws s3api put-object --bucket "$BUCKET" --key "$key" --body "$file" \
+              --content-type "$mime" --cache-control 'public, max-age=31536000, immutable' \
+              --if-none-match '*' 2>&1); then
+              echo "Uploaded $key."
+            elif grep -q 'PreconditionFailed' <<<"$output"; then
+              echo "$key is already in the bucket."
+            else
+              echo "$output" >&2
+              exit 1
+            fi
+          done < out/uploads.tsv
+      - name: 'Push the manifest changes, one branch per kind'
+        if: steps.assets.outputs.kinds != ''
+        env:
+          BATCH: ${{ inputs.batch }}
+          KINDS: ${{ steps.assets.outputs.kinds }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          base=$(git rev-parse HEAD)
+          {
+            echo '### Next step'
+            echo
+            echo 'Open a pull request for each branch, on GitHub or with the GitHub CLI:'
+            echo
+            echo '```shell'
+          } >> "$GITHUB_STEP_SUMMARY"
+          for kind in $KINDS; do
+            branch="assets/$BATCH-$kind"
+            git switch --create "$branch" "$base"
+            cp "out/manifest/$kind.json" "manifest/$kind.json"
+            git add -- "manifest/$kind.json"
+            git commit --file "out/commit-$kind.txt"
+            git -c http.extraheader="AUTHORIZATION: basic $auth" push --force \
+              "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
+            git switch --detach "$base"
+            echo "gh pr create -R $GITHUB_REPOSITORY --base main --head $branch --title '$(cat "out/title-$kind.txt")' --body 'Added by $RUN_URL'" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: 'Fail if any asset failed'
+        if: steps.assets.outputs.failed != '0'
+        env:
+          FAILED: ${{ steps.assets.outputs.failed }}
+        run: |
+          echo "::error::$FAILED assets of the list failed; the summary says why. The others are uploaded and on their branches."
+          exit 1
