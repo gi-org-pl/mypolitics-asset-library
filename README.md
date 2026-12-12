@@ -206,7 +206,8 @@ black), `*:#ffffff` paints the whole logo in one colour, also a raster logo with
   logo. Do not draw it; change its colours only to the light version on the party colour, as the party does on its
   own avatars.
 - The background is never white: it is the main colour of the party, or a second colour of its logo where the mark
-  would not stand out on the main one.
+  would not stand out on the main one. The one exception is set per entry with `white_background: true` in the list (the
+  manifest keeps it as `whiteBackground`); the check refuses a white party tile without it.
 - Check the source: a site with the party's name in its address is not always the party's.
 - A party with no usable mark is left out, and the pull request says why.
 - Before the pull request, look at all the tiles in circles side by side; the marks should look about equally large.

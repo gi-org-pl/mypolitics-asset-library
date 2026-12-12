@@ -204,6 +204,20 @@ describe('validateAsset', () => {
     );
   });
 
+  it('refuses a party logo on white unless it is the marked exception', () => {
+    const party = asset({
+      id: 'party-example',
+      file: 'assets/library/party-example.0123abcd.svg',
+      background: '#ffffff',
+    });
+
+    assert.equal(validateAsset(party, 'party').length, 1);
+    assert.deepEqual(
+      validateAsset({ ...party, whiteBackground: true }, 'party'),
+      [],
+    );
+  });
+
   it('accepts references to other systems', () => {
     assert.deepEqual(
       validateAsset(asset({ refs: { sejm: '10/123' } }), 'flag'),

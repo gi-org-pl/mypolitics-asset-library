@@ -28,6 +28,7 @@ type BatchItem = {
   shape?: unknown;
   remove_background?: unknown;
   background?: unknown;
+  white_background?: unknown;
   crop?: unknown;
   padding?: unknown;
   recolour?: unknown;
@@ -74,6 +75,7 @@ function toRequest(item: BatchItem): AssetRequest {
         ? String(item.remove_background)
         : text(item.remove_background),
     background: text(item.background),
+    whiteBackground: item.white_background === true ? 'true' : '',
     crop: Array.isArray(item.crop) ? item.crop.join(',') : text(item.crop),
     padding:
       typeof item.padding === 'number'

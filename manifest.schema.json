@@ -103,6 +103,11 @@
           "type": "string",
           "pattern": "^#[0-9a-f]{6}$"
         },
+        "whiteBackground": {
+          "description": "Set only when a party logo deliberately sits on white, which is otherwise refused",
+          "type": "boolean",
+          "const": true
+        },
         "added": {
           "description": "Date the asset was added, YYYY-MM-DD",
           "type": "string",

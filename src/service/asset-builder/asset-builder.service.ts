@@ -29,6 +29,7 @@ export type AssetRequest = {
   shape: string;
   removeBackground: string;
   background: string;
+  whiteBackground: string;
   padding: string;
   crop: string;
   recolour: string;
@@ -255,6 +256,7 @@ export async function buildAsset(
     ...(request.background
       ? { background: request.background.toLowerCase() }
       : {}),
+    ...(request.whiteBackground === 'true' ? { whiteBackground: true } : {}),
     added,
   };
 

@@ -28,6 +28,7 @@ function request(overrides: Partial<AssetRequest> = {}): AssetRequest {
     shape: 'square',
     removeBackground: 'default',
     background: '#C00000',
+    whiteBackground: '',
     padding: '',
     crop: '',
     recolour: '',
