@@ -10,7 +10,12 @@ import { isLicenceId, LICENCES } from '../../config/licences.ts';
 import { LIBRARY_PREFIX } from '../../config/library.ts';
 import { fetchFile, type FetchedFile } from '../../infra/http/http.client.ts';
 import type { Asset } from '../../types/asset.ts';
-import { normalise } from '../normalisation/normalisation.service.ts';
+import {
+  ANY_COLOUR,
+  normalise,
+  type CropBox,
+  type Recolour,
+} from '../normalisation/normalisation.service.ts';
 import { validateAsset, validateId } from '../validation/validation.service.ts';
 
 export type AssetRequest = {
@@ -23,6 +28,11 @@ export type AssetRequest = {
   name: string;
   shape: string;
   removeBackground: string;
+  background: string;
+  whiteBackground: string;
+  padding: string;
+  crop: string;
+  recolour: string;
   refs: Record<string, string>;
 };
 
@@ -53,6 +63,67 @@ export function resolveRemoveBackground(
   return SWITCHES.includes(request.removeBackground)
     ? request.removeBackground === 'true'
     : KINDS[kind].removeBackground;
+}
+
+const COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+export function parseCrop(text: string): CropBox | undefined {
+  if (!text.trim()) {
+    return undefined;
+  }
+  const values = text.split(',').map((value) => Number(value.trim()));
+  const [left, top, width, height] = values;
+  if (
+    values.length !== 4 ||
+    left === undefined ||
+    top === undefined ||
+    width === undefined ||
+    height === undefined ||
+    !values.every(
+      (value) => Number.isFinite(value) && value >= 0 && value <= 1,
+    ) ||
+    width === 0 ||
+    height === 0 ||
+    left + width > 1.000001 ||
+    top + height > 1.000001
+  ) {
+    throw new Error(
+      `"${text}" is not a crop; write left,top,width,height as fractions of the image, such as 0,0,0.3,1.`,
+    );
+  }
+  return { left, top, width, height };
+}
+
+export function parsePadding(text: string): number | undefined {
+  if (!text.trim()) {
+    return undefined;
+  }
+  const value = Number(text);
+  if (!Number.isFinite(value) || value < 0 || value > 0.4) {
+    throw new Error(
+      `"${text}" is not a padding; write a fraction from 0 to 0.4, such as 0.2.`,
+    );
+  }
+  return value;
+}
+
+export function parseRecolour(text: string): Recolour[] {
+  return text
+    .split(',')
+    .map((pair) => pair.trim())
+    .filter(Boolean)
+    .map((pair) => {
+      const [from = '', to = ''] = pair.split(':').map((part) => part.trim());
+      if (
+        (from !== ANY_COLOUR && !COLOUR_PATTERN.test(from)) ||
+        !COLOUR_PATTERN.test(to)
+      ) {
+        throw new Error(
+          `"${pair}" is not a recolouring; write #rrggbb:#rrggbb, or *:#rrggbb for the whole logo.`,
+        );
+      }
+      return { from: from.toLowerCase(), to: to.toLowerCase() };
+    });
 }
 
 export function today(): string {
@@ -111,6 +182,22 @@ export function validateRequest(request: AssetRequest): string[] {
       `${label}: remove_background is ${DEFAULT_OPTION}, true or false, not "${request.removeBackground}".`,
     );
   }
+  if (request.background && !COLOUR_PATTERN.test(request.background)) {
+    errors.push(
+      `${label}: the background is a colour #rrggbb, not "${request.background}".`,
+    );
+  }
+  for (const parse of [
+    () => parseCrop(request.crop),
+    () => parsePadding(request.padding),
+    () => parseRecolour(request.recolour),
+  ]) {
+    try {
+      parse();
+    } catch (error) {
+      errors.push(`${label}: ${(error as Error).message}`);
+    }
+  }
   if (!request.name) {
     errors.push(`${label}: the name is required.`);
   }
@@ -146,6 +233,12 @@ export async function buildAsset(
     format: KINDS[kind].format,
     shape: resolveShape(request, kind),
     removeBackground: resolveRemoveBackground(request, kind),
+    ...(request.background
+      ? { background: request.background.toLowerCase() }
+      : {}),
+    ...(request.crop ? { crop: parseCrop(request.crop) } : {}),
+    ...(request.padding ? { padding: parsePadding(request.padding) } : {}),
+    ...(request.recolour ? { recolour: parseRecolour(request.recolour) } : {}),
   });
 
   const asset: Asset = {
@@ -160,6 +253,10 @@ export async function buildAsset(
     ...(request.author ? { author: request.author } : {}),
     licence: request.licence,
     ...(Object.keys(request.refs).length > 0 ? { refs: request.refs } : {}),
+    ...(request.background
+      ? { background: request.background.toLowerCase() }
+      : {}),
+    ...(request.whiteBackground === 'true' ? { whiteBackground: true } : {}),
     added,
   };
 

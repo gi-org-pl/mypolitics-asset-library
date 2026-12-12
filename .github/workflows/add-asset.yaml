@@ -71,6 +71,26 @@ on:
           - default
           - 'true'
           - 'false'
+      background:
+        description: 'Colour #rrggbb of the square behind a square logo; required for party logos (optional)'
+        required: false
+        type: string
+      white_background:
+        description: 'true only where a party logo deliberately sits on white, which is otherwise refused (optional)'
+        required: false
+        type: string
+      crop:
+        description: 'Part of the file to keep, left,top,width,height as fractions, such as 0,0,0.3,1 for the mark of a logo (optional)'
+        required: false
+        type: string
+      padding:
+        description: 'Margin around a logo on a background colour, as a fraction of the side, from 0 to 0.4 (optional, default 0.2)'
+        required: false
+        type: string
+      recolour:
+        description: 'Colours to change in a logo, from:to pairs separated by commas, or *:#ffffff for the whole logo (optional)'
+        required: false
+        type: string
       refs:
         description: 'Ids in other systems, as system=id pairs separated by commas, such as sejm=10/123 (optional)'
         required: false
@@ -123,6 +143,11 @@ jobs:
           INPUT_REFS: ${{ inputs.refs }}
           INPUT_SHAPE: ${{ inputs.shape }}
           INPUT_REMOVE_BACKGROUND: ${{ inputs.remove_background }}
+          INPUT_BACKGROUND: ${{ inputs.background }}
+          INPUT_WHITE_BACKGROUND: ${{ inputs.white_background }}
+          INPUT_CROP: ${{ inputs.crop }}
+          INPUT_PADDING: ${{ inputs.padding }}
+          INPUT_RECOLOUR: ${{ inputs.recolour }}
           MODEL_CACHE_DIR: .cache/models
       - name: 'Configure AWS credentials'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2

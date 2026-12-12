@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { FILE_CACHE_CONTROL, PUBLIC_BASE_URL } from '../../config/library.ts';
 import { fetchFile, type FetchedFile } from '../../infra/http/http.client.ts';
 import type { Asset } from '../../types/asset.ts';
@@ -6,6 +7,45 @@ import {
   findUnsafeSvgContent,
   readImageInfo,
 } from '../normalisation/normalisation.service.ts';
+
+type Pixel = {
+  red: number;
+  green: number;
+  blue: number;
+  alpha: number;
+};
+
+function hexToRgb(hex: string): Pixel {
+  return {
+    red: parseInt(hex.slice(1, 3), 16),
+    green: parseInt(hex.slice(3, 5), 16),
+    blue: parseInt(hex.slice(5, 7), 16),
+    alpha: 255,
+  };
+}
+
+async function cornerColours(data: Buffer): Promise<Pixel[]> {
+  const size = 64;
+  const raw = await sharp(data)
+    .resize(size, size, { fit: 'fill' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer();
+  return [
+    [1, 1],
+    [size - 2, 1],
+    [1, size - 2],
+    [size - 2, size - 2],
+  ].map(([x = 0, y = 0]) => {
+    const offset = (y * size + x) * 4;
+    return {
+      red: raw[offset] ?? 0,
+      green: raw[offset + 1] ?? 0,
+      blue: raw[offset + 2] ?? 0,
+      alpha: raw[offset + 3] ?? 0,
+    };
+  });
+}
 
 export type FileFetcher = (url: string) => Promise<FetchedFile>;
 
@@ -70,6 +110,30 @@ export async function checkPublishedAsset(
     errors.push(
       `${prefix} is not a readable image (${(error as Error).message}).`,
     );
+  }
+
+  if (asset.background) {
+    try {
+      const corners = await cornerColours(fetched.data);
+      const expected = hexToRgb(asset.background);
+      if (
+        !corners.every(
+          (pixel) =>
+            pixel.alpha === 255 &&
+            Math.abs(pixel.red - expected.red) <= 2 &&
+            Math.abs(pixel.green - expected.green) <= 2 &&
+            Math.abs(pixel.blue - expected.blue) <= 2,
+        )
+      ) {
+        errors.push(
+          `${prefix} does not fill its corners with ${asset.background}.`,
+        );
+      }
+    } catch (error) {
+      errors.push(
+        `${prefix} could not be rendered (${(error as Error).message}).`,
+      );
+    }
   }
 
   if (asset.mime === 'image/svg+xml') {

@@ -24,11 +24,53 @@ export type ImageInfo = ImageSize & {
   format: string;
 };
 
+export type CropBox = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+export type Recolour = {
+  from: string;
+  to: string;
+};
+
 export type NormaliseOptions = {
   format: KindFormat;
   shape: Shape;
   removeBackground: boolean;
+  background?: string;
+  padding?: number;
+  crop?: CropBox;
+  recolour?: Recolour[];
 };
+
+type SquareOptions = {
+  background?: string;
+  padding?: number;
+};
+
+type TrimInfo = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  renderedWidth: number;
+  renderedHeight: number;
+};
+
+export const ANY_COLOUR = '*';
+
+const NOT_COLOURS = new Set([
+  'none',
+  'currentcolor',
+  'transparent',
+  'inherit',
+  'url',
+]);
+
+type ViewBox = [number, number, number, number];
 
 export type SquaredSvg = {
   svg: string;
@@ -87,13 +129,30 @@ export async function detectFormat(input: Buffer): Promise<string> {
 }
 
 export async function normalise(
-  input: Buffer,
-  { format, shape, removeBackground: withoutBackground }: NormaliseOptions,
+  source: Buffer,
+  {
+    format,
+    shape,
+    removeBackground: withoutBackground,
+    background,
+    padding,
+    crop,
+    recolour,
+  }: NormaliseOptions,
 ): Promise<NormalisedFile> {
   if (withoutBackground && format !== 'photo') {
     throw new Error('Only the background of a photo can be removed.');
   }
-  const detected = await detectFormat(input);
+  if (background && (format !== 'logo' || shape !== 'square')) {
+    throw new Error('Only a square logo can have a background colour.');
+  }
+  if (padding !== undefined && !background) {
+    throw new Error('Only a logo on a background colour takes a padding.');
+  }
+  if (recolour?.length && format !== 'logo') {
+    throw new Error('Only a logo can be recoloured.');
+  }
+  const detected = await detectFormat(source);
 
   if (detected === 'svg') {
     if (format === 'photo') {
@@ -101,7 +160,7 @@ export async function normalise(
         'A photo has to be a PNG, JPEG or WebP file, not an SVG.',
       );
     }
-    return normaliseSvg(input, shape);
+    return normaliseSvg(source, shape, { background, padding }, crop, recolour);
   }
 
   if (!RASTER_FORMATS.has(detected)) {
@@ -110,20 +169,309 @@ export async function normalise(
     );
   }
 
-  const metadata = await sharp(input).metadata();
+  const metadata = await sharp(source).metadata();
   if ((metadata.pages ?? 1) > 1) {
     throw new Error('Animated images are not accepted.');
   }
+  const cropped = crop ? await cropRaster(source, crop) : source;
+  const input = recolour?.length
+    ? await recolourRaster(cropped, recolour)
+    : cropped;
 
   if (format === 'photo') {
     return normalisePhoto(input, shape, withoutBackground);
   }
-  return shape === 'square' ? normaliseLogo(input) : normaliseWholeLogo(input);
+  return shape === 'square'
+    ? normaliseLogo(input, { background, padding })
+    : normaliseWholeLogo(input);
+}
+
+function expandHex(colour: string): string {
+  const value = colour.toLowerCase();
+  return /^#[0-9a-f]{3}$/.test(value)
+    ? `#${[...value.slice(1)].map((digit) => digit + digit).join('')}`
+    : value;
+}
+
+export function recolourSvg(svg: string, recolour: Recolour[]): string {
+  const mapped = svg.replace(
+    /((?:fill|stroke|stop-color)\s*(?:=\s*["']|:\s*))(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)/g,
+    (match: string, prefix: string, colour: string) => {
+      if (NOT_COLOURS.has(colour.toLowerCase())) {
+        return match;
+      }
+      const value = expandHex(colour);
+      const rule = recolour.find(
+        ({ from }) => from === ANY_COLOUR || expandHex(from) === value,
+      );
+      return rule ? `${prefix}${rule.to}` : match;
+    },
+  );
+  const any = recolour.find(
+    ({ from }) => from === ANY_COLOUR || expandHex(from) === '#000000',
+  );
+  if (!any) {
+    return mapped;
+  }
+  const root = svgRoot(mapped);
+  const element = root[0]
+    .replace(/\sfill\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
+    .replace(/^<svg\b/, `<svg fill="${any.to}"`);
+  return (
+    mapped.slice(0, root.index) +
+    element +
+    mapped.slice(root.index + root[0].length)
+  );
+}
+
+async function recolourRaster(
+  input: Buffer,
+  recolour: Recolour[],
+): Promise<Buffer> {
+  const [rule] = recolour;
+  if (recolour.length !== 1 || !rule || rule.from !== ANY_COLOUR) {
+    throw new Error(
+      'A raster logo can only be recoloured as a whole, with *:#rrggbb.',
+    );
+  }
+  const { data, info } = await sharp(input)
+    .rotate()
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const alpha = Buffer.alloc(info.width * info.height);
+  let transparent = 0;
+  for (let index = 0; index < alpha.length; index++) {
+    alpha[index] = data[index * 4 + 3] ?? 0;
+    if ((alpha[index] ?? 0) < 255) {
+      transparent++;
+    }
+  }
+  if (transparent === 0) {
+    throw new Error(
+      'A raster logo without transparency cannot be recoloured as a whole.',
+    );
+  }
+  return sharp({
+    create: {
+      width: info.width,
+      height: info.height,
+      channels: 3,
+      background: rule.to,
+    },
+  })
+    .joinChannel(alpha, {
+      raw: { width: info.width, height: info.height, channels: 1 },
+    })
+    .png()
+    .toBuffer();
+}
+
+export async function contentBox(image: Buffer): Promise<TrimInfo> {
+  const { data, info } = await sharp(image)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const pixel = (x: number, y: number): number[] => {
+    const offset = (y * width + x) * 4;
+    return [0, 1, 2, 3].map((channel) => data[offset + channel] ?? 0);
+  };
+  const corners = [
+    pixel(0, 0),
+    pixel(width - 1, 0),
+    pixel(0, height - 1),
+    pixel(width - 1, height - 1),
+  ];
+  const transparent = corners.some(([, , , alpha = 0]) => alpha < 16);
+  const [red = 0, green = 0, blue = 0] = corners[0] ?? [];
+  const isBackground = ([r = 0, g = 0, b = 0, a = 0]: number[]): boolean =>
+    transparent
+      ? a < 16
+      : Math.abs(r - red) + Math.abs(g - green) + Math.abs(b - blue) < 30;
+
+  let left = width;
+  let top = height;
+  let right = -1;
+  let bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!isBackground(pixel(x, y))) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    }
+  }
+  if (right < 0) {
+    return {
+      left: 0,
+      top: 0,
+      width,
+      height,
+      renderedWidth: width,
+      renderedHeight: height,
+    };
+  }
+  return {
+    left,
+    top,
+    width: right - left + 1,
+    height: bottom - top + 1,
+    renderedWidth: width,
+    renderedHeight: height,
+  };
+}
+
+async function measureSvg(svg: string): Promise<TrimInfo> {
+  const rendered = await sharp(Buffer.from(svg, 'utf8'))
+    .resize(800, 800, { fit: 'inside' })
+    .png()
+    .toBuffer();
+  return contentBox(rendered);
+}
+
+async function trimSvg(
+  svg: string,
+  width: number,
+  height: number,
+): Promise<string> {
+  const trim = await measureSvg(svg);
+  const root = svgRoot(svg);
+  const [minX, minY, boxWidth, boxHeight] = readViewBox(root[0], width, height);
+  const scaleX = boxWidth / trim.renderedWidth;
+  const scaleY = boxHeight / trim.renderedHeight;
+  const box = [
+    minX + trim.left * scaleX,
+    minY + trim.top * scaleY,
+    trim.width * scaleX,
+    trim.height * scaleY,
+  ].map(round);
+  const element = svg.slice(root.index);
+  const nested = replaceRoot(
+    element,
+    svgRoot(element),
+    `x="0" y="0" width="${box[2]}" height="${box[3]}" viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid meet" overflow="hidden"`,
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${box[2]}" height="${box[3]}" viewBox="0 0 ${box[2]} ${box[3]}">${nested}</svg>`;
+}
+
+function checkCrop(crop: CropBox): void {
+  const { left, top, width, height } = crop;
+  const valid =
+    [left, top, width, height].every((value) => Number.isFinite(value)) &&
+    left >= 0 &&
+    top >= 0 &&
+    width > 0 &&
+    height > 0 &&
+    left + width <= 1.000001 &&
+    top + height <= 1.000001;
+  if (!valid) {
+    throw new Error(
+      'The crop is left,top,width,height as fractions of the image, inside it.',
+    );
+  }
+}
+
+async function cropRaster(input: Buffer, crop: CropBox): Promise<Buffer> {
+  checkCrop(crop);
+  const oriented = await sharp(input)
+    .rotate()
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = oriented.info;
+  const left = Math.round(crop.left * width);
+  const top = Math.round(crop.top * height);
+  return sharp(oriented.data)
+    .extract({
+      left,
+      top,
+      width: Math.min(
+        width - left,
+        Math.max(1, Math.round(crop.width * width)),
+      ),
+      height: Math.min(
+        height - top,
+        Math.max(1, Math.round(crop.height * height)),
+      ),
+    })
+    .png()
+    .toBuffer();
+}
+
+function readViewBox(root: string, width: number, height: number): ViewBox {
+  const values = /\sviewBox\s*=\s*["']([^"']*)["']/
+    .exec(root)?.[1]
+    ?.trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  const box: ViewBox =
+    values?.length === 4 && values.every(Number.isFinite)
+      ? [values[0] ?? 0, values[1] ?? 0, values[2] ?? 0, values[3] ?? 0]
+      : [0, 0, width, height];
+  if (!(box[2] > 0 && box[3] > 0)) {
+    throw new Error('The SVG has an empty view box.');
+  }
+  return box;
+}
+
+function svgRoot(svg: string): RegExpExecArray {
+  const root = /<svg\b[^>]*>/.exec(svg);
+  if (!root) {
+    throw new Error('The file has no <svg> element.');
+  }
+  return root;
+}
+
+function replaceRoot(
+  svg: string,
+  root: RegExpExecArray,
+  attributes: string,
+): string {
+  const element = root[0]
+    .replace(
+      /\s(?:x|y|width|height|viewBox|preserveAspectRatio|overflow)\s*=\s*(?:"[^"]*"|'[^']*')/g,
+      '',
+    )
+    .replace(/^<svg\b/, `<svg ${attributes}`);
+  return (
+    svg.slice(0, root.index) + element + svg.slice(root.index + root[0].length)
+  );
+}
+
+export function cropSvg(
+  svg: string,
+  width: number,
+  height: number,
+  crop: CropBox,
+): string {
+  checkCrop(crop);
+  const root = svgRoot(svg);
+  const [minX, minY, boxWidth, boxHeight] = readViewBox(root[0], width, height);
+  const box = [
+    minX + crop.left * boxWidth,
+    minY + crop.top * boxHeight,
+    crop.width * boxWidth,
+    crop.height * boxHeight,
+  ].map(round);
+  const outerWidth = round(crop.width * width);
+  const outerHeight = round(crop.height * height);
+  const element = svg.slice(root.index);
+  const nested = replaceRoot(
+    element,
+    svgRoot(element),
+    `x="0" y="0" width="${outerWidth}" height="${outerHeight}" viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid meet" overflow="hidden"`,
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${outerWidth}" height="${outerHeight}" viewBox="0 0 ${outerWidth} ${outerHeight}">${nested}</svg>`;
 }
 
 async function normaliseSvg(
   input: Buffer,
   shape: Shape,
+  options: SquareOptions,
+  crop: CropBox | undefined,
+  recolour: Recolour[] | undefined,
 ): Promise<NormalisedFile> {
   const original = input.toString('utf8');
   const unsafeInOriginal = findUnsafeSvgContent(original);
@@ -131,25 +479,40 @@ async function normaliseSvg(
     throw new Error(`The SVG contains ${unsafeInOriginal}.`);
   }
 
-  const { data: optimised } = optimize(original, {
+  const { data: optimisedSvg } = optimize(original, {
     multipass: true,
     plugins: ['preset-default', 'removeScripts'],
   });
+  const optimised = recolour?.length
+    ? recolourSvg(optimisedSvg, recolour)
+    : optimisedSvg;
 
   const unsafe = findUnsafeSvgContent(optimised);
   if (unsafe) {
     throw new Error(`The SVG contains ${unsafe}.`);
   }
 
-  const metadata = await sharp(Buffer.from(optimised, 'utf8')).metadata();
-  const width = metadata.width ?? 0;
-  const height = metadata.height ?? 0;
-  if (width < 1 || height < 1) {
+  const size = await sharp(Buffer.from(optimised, 'utf8')).metadata();
+  if ((size.width ?? 0) < 1 || (size.height ?? 0) < 1) {
     throw new Error('The SVG has no size and no view box.');
   }
+  const croppedSvg = crop
+    ? cropSvg(optimised, size.width ?? 0, size.height ?? 0, crop)
+    : optimised;
+  const croppedSize = crop
+    ? await sharp(Buffer.from(croppedSvg, 'utf8')).metadata()
+    : size;
+  const cropped = options.background
+    ? await trimSvg(croppedSvg, croppedSize.width ?? 0, croppedSize.height ?? 0)
+    : croppedSvg;
+  const metadata = options.background
+    ? await sharp(Buffer.from(cropped, 'utf8')).metadata()
+    : croppedSize;
+  const width = metadata.width ?? 0;
+  const height = metadata.height ?? 0;
 
   if (shape === 'original') {
-    const data = Buffer.from(optimised, 'utf8');
+    const data = Buffer.from(cropped, 'utf8');
     if (data.length > LIMITS.logoBytes) {
       throw new Error(
         `The optimised SVG has ${data.length} bytes, more than the limit of ${LIMITS.logoBytes}.`,
@@ -165,7 +528,7 @@ async function normaliseSvg(
     };
   }
 
-  const { svg, side } = squareSvg(optimised, width, height);
+  const { svg, side } = squareSvg(cropped, width, height, options);
   const data = Buffer.from(svg, 'utf8');
   if (data.length > LIMITS.logoBytes) {
     throw new Error(
@@ -190,6 +553,12 @@ async function normaliseSvg(
   };
 }
 
+export function tilePaddingFor(width: number, height: number): number {
+  const ratio = Math.min(width, height) / Math.max(width, height);
+  const share = (2 * LIMITS.tileContentRadius) / Math.hypot(1, ratio);
+  return round((1 - share) / 2);
+}
+
 function round(value: number): number {
   return Number(value.toFixed(3));
 }
@@ -198,28 +567,32 @@ export function squareSvg(
   svg: string,
   width: number,
   height: number,
+  { background, padding: tilePadding }: SquareOptions = {},
 ): SquaredSvg {
-  const root = /<svg\b[^>]*>/.exec(svg);
-  if (!root) {
-    throw new Error('The file has no <svg> element.');
-  }
-
-  const viewBox = /\sviewBox\s*=\s*["']([^"']*)["']/
-    .exec(root[0])?.[1]
-    ?.trim()
-    .split(/[\s,]+/)
-    .map(Number);
-  const [minX, minY, boxWidth, boxHeight] =
-    viewBox?.length === 4 && viewBox.every(Number.isFinite)
-      ? viewBox
-      : [0, 0, width, height];
-  if (!(boxWidth > 0 && boxHeight > 0)) {
-    throw new Error('The SVG has an empty view box.');
-  }
-
-  const content = 1 - 2 * LIMITS.logoPadding;
-  const boxSide = Math.max(boxWidth, boxHeight) / content;
+  const root = svgRoot(svg);
+  const [minX, minY, boxWidth, boxHeight] = readViewBox(root[0], width, height);
+  const padding = background
+    ? (tilePadding ?? tilePaddingFor(boxWidth, boxHeight))
+    : LIMITS.logoPadding;
+  const content = 1 - 2 * padding;
   const side = Math.round(Math.max(width, height) / content);
+
+  if (background) {
+    const inset = round(side * padding);
+    const inner = round(side - 2 * inset);
+    const element = svg.slice(root.index);
+    const nested = replaceRoot(
+      element,
+      svgRoot(element),
+      `x="${inset}" y="${inset}" width="${inner}" height="${inner}" viewBox="${[minX, minY, boxWidth, boxHeight].map(round).join(' ')}" preserveAspectRatio="xMidYMid meet" overflow="hidden"`,
+    );
+    return {
+      side,
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" viewBox="0 0 ${side} ${side}"><rect width="${side}" height="${side}" fill="${background}"/>${nested}</svg>`,
+    };
+  }
+
+  const boxSide = Math.max(boxWidth, boxHeight) / content;
   const squareBox = [
     minX - (boxSide - boxWidth) / 2,
     minY - (boxSide - boxHeight) / 2,
@@ -228,22 +601,13 @@ export function squareSvg(
   ]
     .map(round)
     .join(' ');
-
-  const attributes = root[0]
-    .replace(
-      /\s(?:width|height|viewBox|preserveAspectRatio)\s*=\s*(?:"[^"]*"|'[^']*')/g,
-      '',
-    )
-    .replace(
-      /^<svg\b/,
-      `<svg width="${side}" height="${side}" viewBox="${squareBox}"`,
-    );
   return {
     side,
-    svg:
-      svg.slice(0, root.index) +
-      attributes +
-      svg.slice(root.index + root[0].length),
+    svg: replaceRoot(
+      svg,
+      root,
+      `width="${side}" height="${side}" viewBox="${squareBox}"`,
+    ),
   };
 }
 
@@ -291,7 +655,25 @@ async function normalisePhoto(
   );
 }
 
-async function normaliseLogo(input: Buffer): Promise<NormalisedFile> {
+async function trimRaster(source: Buffer): Promise<Buffer> {
+  const oriented = await sharp(source).rotate().png().toBuffer();
+  const box = await contentBox(oriented);
+  return sharp(oriented)
+    .extract({
+      left: box.left,
+      top: box.top,
+      width: box.width,
+      height: box.height,
+    })
+    .png()
+    .toBuffer();
+}
+
+async function normaliseLogo(
+  source: Buffer,
+  { background, padding }: SquareOptions,
+): Promise<NormalisedFile> {
+  const input = background ? await trimRaster(source) : source;
   const size = await orientedSize(input);
   if (Math.max(size.width, size.height) < LIMITS.logoMinSide) {
     throw new Error(
@@ -299,7 +681,12 @@ async function normaliseLogo(input: Buffer): Promise<NormalisedFile> {
     );
   }
 
-  const content = 1 - 2 * LIMITS.logoPadding;
+  const content =
+    1 -
+    2 *
+      (background
+        ? (padding ?? tilePaddingFor(size.width, size.height))
+        : LIMITS.logoPadding);
   const side = Math.min(
     LIMITS.logoMaxSide,
     Math.round(Math.max(size.width, size.height) / content),
@@ -321,9 +708,12 @@ async function normaliseLogo(input: Buffer): Promise<NormalisedFile> {
     right: after,
     background: transparent,
   });
+  const tile = background
+    ? sharp(await resized.png().toBuffer()).flatten({ background })
+    : resized;
 
   return encodeWebp(
-    resized,
+    tile,
     LOGO_ATTEMPTS,
     LIMITS.logoBytes,
     `The logo stays above ${LIMITS.logoBytes} bytes even at the lowest quality; use an SVG or a simpler image.`,

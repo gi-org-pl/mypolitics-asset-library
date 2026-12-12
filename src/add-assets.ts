@@ -27,6 +27,11 @@ type BatchItem = {
   name?: unknown;
   shape?: unknown;
   remove_background?: unknown;
+  background?: unknown;
+  white_background?: unknown;
+  crop?: unknown;
+  padding?: unknown;
+  recolour?: unknown;
   refs?: unknown;
 };
 
@@ -69,6 +74,16 @@ function toRequest(item: BatchItem): AssetRequest {
       typeof item.remove_background === 'boolean'
         ? String(item.remove_background)
         : text(item.remove_background),
+    background: text(item.background),
+    whiteBackground: item.white_background === true ? 'true' : '',
+    crop: Array.isArray(item.crop) ? item.crop.join(',') : text(item.crop),
+    padding:
+      typeof item.padding === 'number'
+        ? String(item.padding)
+        : text(item.padding),
+    recolour: Array.isArray(item.recolour)
+      ? item.recolour.join(',')
+      : text(item.recolour),
     refs,
   };
 }

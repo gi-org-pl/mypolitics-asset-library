@@ -47,6 +47,13 @@ const validateSchema = new Ajv({ allErrors: true }).compile<ManifestFile>(
   schema,
 );
 
+export function isWhite(colour: string): boolean {
+  const [red, green, blue] = [1, 3, 5].map((start) =>
+    parseInt(colour.slice(start, start + 2), 16),
+  );
+  return (red ?? 0) > 235 && (green ?? 0) > 235 && (blue ?? 0) > 235;
+}
+
 export function validateId(id: string, kind: string): string[] {
   const errors: string[] = [];
   if (!ID_PATTERN.test(id)) {
@@ -79,7 +86,26 @@ export function validateAsset(asset: Asset, kind: string): string[] {
     );
   }
 
+  if (asset.background && asset.width !== asset.height) {
+    errors.push(`${prefix} a logo on a background is square.`);
+  }
+
   if (isKindName(kind)) {
+    if (
+      KINDS[kind].requiresBackground &&
+      asset.background &&
+      isWhite(asset.background) &&
+      !asset.whiteBackground
+    ) {
+      errors.push(
+        `${prefix} a ${kind} logo is never on white; use the party colour, or set whiteBackground where white is the deliberate exception.`,
+      );
+    }
+    if (KINDS[kind].requiresBackground && !asset.background) {
+      errors.push(
+        `${prefix} a ${kind} logo is a square on a background colour; set its background.`,
+      );
+    }
     const format = KINDS[kind].format;
     if (format === 'photo') {
       if (asset.mime !== 'image/webp') {

@@ -150,6 +150,7 @@ describe('validateAsset', () => {
           id: 'party-example',
           file: 'assets/library/party-example.0123abcd.svg',
           licence: 'official',
+          background: '#870f57',
         }),
         'party',
       ),
@@ -186,6 +187,35 @@ describe('validateAsset', () => {
 
   it('accepts assets that are not square', () => {
     assert.deepEqual(validateAsset(asset({ width: 810 }), 'flag'), []);
+  });
+
+  it('requires a background for party logos, and a square with it', () => {
+    const party = asset({
+      id: 'party-example',
+      file: 'assets/library/party-example.0123abcd.svg',
+    });
+
+    assert.deepEqual(validateAsset(party, 'party'), [
+      'party-example: a party logo is a square on a background colour; set its background.',
+    ]);
+    assert.deepEqual(
+      validateAsset({ ...party, background: '#870f57', width: 600 }, 'party'),
+      ['party-example: a logo on a background is square.'],
+    );
+  });
+
+  it('refuses a party logo on white unless it is the marked exception', () => {
+    const party = asset({
+      id: 'party-example',
+      file: 'assets/library/party-example.0123abcd.svg',
+      background: '#ffffff',
+    });
+
+    assert.equal(validateAsset(party, 'party').length, 1);
+    assert.deepEqual(
+      validateAsset({ ...party, whiteBackground: true }, 'party'),
+      [],
+    );
   });
 
   it('keeps the sejm licence for photos of people', () => {

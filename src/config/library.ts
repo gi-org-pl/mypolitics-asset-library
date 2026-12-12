@@ -17,6 +17,7 @@ export const LIMITS = {
   photoBytes: 100 * 1024,
   logoMaxSide: 512,
   logoPadding: 0.06,
+  tileContentRadius: 0.42,
   photoSide: 512,
   photoMinSide: 100,
   logoMinSide: 64,
