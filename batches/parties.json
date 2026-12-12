@@ -17,8 +17,8 @@
     {
       "id": "party-psl",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Logo_of_the_Polish_People%27s_Party_%282019_color%29.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_People%27s_Party_(2019_color).svg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Logo_of_the_Polish_People%27s_Party_%282019_color%29_%28four-leaf_clover_cropped%29.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_People's_Party_(2019_color)_(four-leaf_clover_cropped).svg",
       "author": "Polskie Stronnictwo Ludowe",
       "licence": "official",
       "name": "Polskie Stronnictwo Ludowe",
@@ -52,10 +52,11 @@
       "licence": "official",
       "name": "Polska 2050",
       "shape": "square",
-      "background": "#2d4b5f",
+      "background": "#fac300",
       "refs": {
         "wikidata": "Q100979832"
-      }
+      },
+      "recolour": "*:#ffffff"
     },
     {
       "id": "party-unia-centrum",
@@ -233,7 +234,7 @@
       "name": "Platforma Obywatelska",
       "shape": "square",
       "background": "#f68f2d",
-      "crop": "0,0,0.25,1",
+      "crop": "0,0,0.275,1",
       "recolour": "*:#ffffff",
       "refs": {
         "wikidata": "Q156868"
@@ -249,7 +250,7 @@
       "name": "Nowoczesna",
       "shape": "square",
       "background": "#005ca9",
-      "crop": "0,0,0.16,1",
+      "crop": "0,0,0.14,1",
       "recolour": "*:#ffffff",
       "refs": {
         "wikidata": "Q20738981"
@@ -279,11 +280,12 @@
       "licence": "official",
       "name": "Akcja Wyborcza Solidarność",
       "shape": "square",
-      "background": "#2b2f6e",
+      "background": "#ed1c24",
       "crop": "0.2,0.1,0.6,0.62",
       "refs": {
         "wikidata": "Q416916"
-      }
+      },
+      "recolour": "*:#ffffff"
     },
     {
       "id": "party-bezpartyjni-samorzadowcy",
@@ -409,7 +411,8 @@
       "name": "Porozumienie",
       "shape": "square",
       "background": "#2b2a7a",
-      "recolour": "*:#ffffff"
+      "recolour": "*:#ffffff",
+      "crop": "0,0,0.075,1"
     },
     {
       "id": "party-ppr",
@@ -463,10 +466,11 @@
       "licence": "official",
       "name": "Ruch Naprawy Polski",
       "shape": "square",
-      "background": "#1f3556",
+      "background": "#c71522",
       "refs": {
         "wikidata": "Q124282650"
-      }
+      },
+      "padding": 0.04
     },
     {
       "id": "party-samoobrona",
@@ -514,13 +518,14 @@
     {
       "id": "party-trzecia-droga",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Trzecia_Droga_logo.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Trzecia_Droga_logo.svg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Trzecia_Droga_logo2.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Trzecia_Droga_logo2.svg",
       "author": "Trzecia Droga",
       "licence": "official",
       "name": "Trzecia Droga",
       "shape": "square",
-      "background": "#2f4a5f"
+      "background": "#3a5264",
+      "crop": "0,0,0.24,1"
     },
     {
       "id": "party-ud",
@@ -531,7 +536,7 @@
       "licence": "official",
       "name": "Unia Demokratyczna",
       "shape": "square",
-      "background": "#2d3a8c",
+      "background": "#33348e",
       "refs": {
         "wikidata": "Q1476149"
       }
@@ -545,10 +550,11 @@
       "licence": "official",
       "name": "Unia Europejskich Demokratów",
       "shape": "square",
-      "background": "#0f1c3d",
+      "background": "#ffffff",
       "refs": {
         "wikidata": "Q28042832"
-      }
+      },
+      "white_background": true
     },
     {
       "id": "party-upr",
@@ -560,7 +566,7 @@
       "name": "Unia Polityki Realnej",
       "shape": "square",
       "background": "#021c45",
-      "crop": "0.4,0,0.2,0.5",
+      "crop": "0.37,0,0.26,0.55",
       "refs": {
         "wikidata": "Q1270771"
       }
@@ -568,14 +574,13 @@
     {
       "id": "party-wiosna",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Wiosna3.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Wiosna3.svg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Wiosna_Bia%C5%82y.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Wiosna_Biały.svg",
       "author": "Wiosna",
       "licence": "official",
       "name": "Wiosna",
       "shape": "square",
       "background": "#4f2b8b",
-      "recolour": "#4f2b8b:#ffffff",
       "refs": {
         "wikidata": "Q61452057"
       }
@@ -603,10 +608,11 @@
       "licence": "official",
       "name": "Democratic Party",
       "shape": "square",
-      "background": "#0f2a6b",
+      "background": "#031bbb",
       "refs": {
         "wikidata": "Q29552"
-      }
+      },
+      "recolour": "*:#ffffff"
     },
     {
       "id": "party-us-republican",
