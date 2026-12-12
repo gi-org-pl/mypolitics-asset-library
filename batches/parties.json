@@ -3,54 +3,44 @@
     {
       "id": "party-ko",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Logo_Koalicja_Obywatelska_2023.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Logo_Koalicja_Obywatelska_2023.svg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_Koalicja_Obywatelska_2023_serce.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Koalicja_Obywatelska_2023_serce.svg",
       "author": "Koalicja Obywatelska",
       "licence": "official",
       "name": "Koalicja Obywatelska",
+      "shape": "square",
+      "background": "#004494",
       "refs": {
         "wikidata": "Q1021144"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-psl",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Logo_of_the_Polish_People%27s_Party_%282019_color%29.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_People%27s_Party_(2019_color).svg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Logo_of_the_Polish_People%27s_Party_%282019_color%29_%28four-leaf_clover_cropped%29.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_People%27s_Party_(2019_color)_(four-leaf_clover_cropped).svg",
       "author": "Polskie Stronnictwo Ludowe",
       "licence": "official",
       "name": "Polskie Stronnictwo Ludowe",
+      "shape": "square",
+      "background": "#ffffff",
       "refs": {
         "wikidata": "Q218477"
-      },
-      "shape": "square"
-    },
-    {
-      "id": "party-nowa-lewica",
-      "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Nowa_Lewica_2023.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Nowa_Lewica_2023.svg",
-      "author": "Nowa Lewica",
-      "licence": "official",
-      "name": "Nowa Lewica",
-      "refs": {
-        "wikidata": "Q107418166"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-polska-2050",
       "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Pl2050.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Pl2050.svg",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Logo_of_the_Poland_2050_%282023%29_%282050_symbol_cropped%29.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Poland_2050_(2023)_(2050_symbol_cropped).svg",
       "author": "Polska 2050",
       "licence": "official",
       "name": "Polska 2050",
+      "shape": "square",
+      "background": "#2d4b5f",
       "refs": {
         "wikidata": "Q100979832"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-unia-centrum",
@@ -60,10 +50,12 @@
       "author": "Unia Centrum",
       "licence": "official",
       "name": "Unia Centrum",
+      "shape": "square",
+      "background": "#ffffff",
+      "crop": "0,0,0.37,1",
       "refs": {
         "wikidata": "Q138337619"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-centrum-dla-polski",
@@ -73,10 +65,12 @@
       "author": "Centrum dla Polski",
       "licence": "official",
       "name": "Centrum dla Polski",
+      "shape": "square",
+      "background": "#ffffff",
+      "crop": "0.08,0.12,0.47,0.28",
       "refs": {
         "wikidata": "Q111805413"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-zieloni",
@@ -86,10 +80,12 @@
       "author": "Zieloni",
       "licence": "official",
       "name": "Zieloni",
+      "shape": "square",
+      "background": "#006b54",
+      "crop": "0.19,0.29,0.62,0.4",
       "refs": {
         "wikidata": "Q199007"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-pps",
@@ -99,23 +95,11 @@
       "author": "Polska Partia Socjalistyczna",
       "licence": "official",
       "name": "Polska Partia Socjalistyczna",
+      "shape": "square",
+      "background": "#ffffff",
       "refs": {
         "wikidata": "Q210431"
-      },
-      "shape": "square"
-    },
-    {
-      "id": "party-unia-pracy",
-      "kind": "party",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Arbeitsunion-Logo.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Arbeitsunion-Logo.svg",
-      "author": "Unia Pracy",
-      "licence": "official",
-      "name": "Unia Pracy",
-      "refs": {
-        "wikidata": "Q1506868"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-pis",
@@ -125,10 +109,11 @@
       "author": "Prawo i Sprawiedliwość",
       "licence": "official",
       "name": "Prawo i Sprawiedliwość",
+      "shape": "square",
+      "background": "#ffffff",
       "refs": {
         "wikidata": "Q156874"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-konfederacja",
@@ -138,10 +123,11 @@
       "author": "Konfederacja Wolność i Niepodległość",
       "licence": "official",
       "name": "Konfederacja Wolność i Niepodległość",
+      "shape": "square",
+      "background": "#ffffff",
       "refs": {
         "wikidata": "Q61568052"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-nowa-nadzieja",
@@ -151,10 +137,12 @@
       "author": "Nowa Nadzieja",
       "licence": "official",
       "name": "Nowa Nadzieja",
+      "shape": "square",
+      "background": "#ffffff",
+      "crop": "0,0,0.172,1",
       "refs": {
         "wikidata": "Q4658512"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-ruch-narodowy",
@@ -164,10 +152,12 @@
       "author": "Ruch Narodowy",
       "licence": "official",
       "name": "Ruch Narodowy",
+      "shape": "square",
+      "background": "#ffffff",
+      "crop": "0,0,1,0.62",
       "refs": {
         "wikidata": "Q16597751"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-razem",
@@ -177,10 +167,11 @@
       "author": "Partia Razem",
       "licence": "official",
       "name": "Partia Razem",
+      "shape": "square",
+      "background": "#870f57",
       "refs": {
         "wikidata": "Q21006495"
-      },
-      "shape": "square"
+      }
     },
     {
       "id": "party-kkp",
@@ -190,10 +181,12 @@
       "author": "Konfederacja Korony Polskiej",
       "licence": "official",
       "name": "Konfederacja Korony Polskiej",
+      "shape": "square",
+      "background": "#ffffff",
+      "crop": "0.085,0.12,0.15,0.8",
       "refs": {
         "wikidata": "Q80578532"
-      },
-      "shape": "square"
+      }
     }
   ]
 }
