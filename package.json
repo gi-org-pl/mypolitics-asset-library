@@ -1,0 +1,28 @@
+{
+  "name": "mypolitics-asset-library",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "add-asset": "node src/add-asset.ts",
+    "validate": "node src/validate.ts",
+    "build-manifest": "node src/build-manifest.ts",
+    "test": "node --test 'src/**/*.spec.ts'",
+    "typecheck": "tsc",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write ."
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "sharp": "^0.35.6",
+    "svgo": "^4.1.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  }
+}

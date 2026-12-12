@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import sharp from 'sharp';
+import {
+  contentHash,
+  findUnsafeSvgContent,
+  normalise,
+  readImageInfo,
+} from './normalisation.service.ts';
+
+const SVG = Buffer.from(
+  '<?xml version="1.0"?>\n<!-- comment -->\n<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><title>Flag</title><rect width="300" height="200" fill="#003399"/></svg>',
+);
+
+function noise(width: number, height: number): Promise<Buffer> {
+  const pixels = Buffer.alloc(width * height * 3);
+  for (let index = 0; index < pixels.length; index++) {
+    pixels[index] = (index * 7919) % 251;
+  }
+  return sharp(pixels, { raw: { width, height, channels: 3 } })
+    .png()
+    .toBuffer();
+}
+
+function plain(width: number, height: number): Promise<Buffer> {
+  return sharp({
+    create: {
+      width,
+      height,
+      channels: 4,
+      background: { r: 200, g: 0, b: 0, alpha: 1 },
+    },
+  })
+    .png()
+    .toBuffer();
+}
+
+describe('normalise', () => {
+  it('optimises an SVG logo and keeps its size', async () => {
+    const file = await normalise(SVG, 'logo');
+
+    assert.equal(file.mime, 'image/svg+xml');
+    assert.equal(file.extension, 'svg');
+    assert.equal(file.width, 300);
+    assert.equal(file.height, 200);
+    assert.ok(file.data.length < SVG.length);
+    assert.doesNotMatch(file.data.toString(), /comment|<\?xml/);
+    assert.equal(file.hash, contentHash(file.data));
+    assert.match(file.hash, /^[0-9a-f]{8}$/);
+  });
+
+  it('refuses an SVG with a script', async () => {
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>',
+    );
+
+    await assert.rejects(normalise(svg, 'logo'), /contains a script/);
+  });
+
+  it('refuses an SVG as a photo', async () => {
+    await assert.rejects(normalise(SVG, 'photo'), /photo has to be/);
+  });
+
+  it('crops a photo to a 512 px WebP square within 100 KB', async () => {
+    const file = await normalise(await noise(800, 600), 'photo');
+    const info = await readImageInfo(file.data);
+
+    assert.equal(file.mime, 'image/webp');
+    assert.deepEqual([file.width, file.height], [512, 512]);
+    assert.deepEqual(info, { format: 'webp', width: 512, height: 512 });
+    assert.ok(file.data.length <= 100 * 1024);
+  });
+
+  it('keeps a small photo at its own size', async () => {
+    const file = await normalise(await noise(300, 400), 'photo');
+
+    assert.deepEqual([file.width, file.height], [300, 300]);
+  });
+
+  it('refuses a photo below the minimum size', async () => {
+    await assert.rejects(
+      normalise(await noise(100, 100), 'photo'),
+      /at least 128 px/,
+    );
+  });
+
+  it('fits a raster logo within 512 px and keeps its proportions', async () => {
+    const file = await normalise(await plain(1000, 500), 'logo');
+
+    assert.equal(file.mime, 'image/webp');
+    assert.deepEqual([file.width, file.height], [512, 256]);
+  });
+
+  it('does not enlarge a small logo', async () => {
+    const file = await normalise(await plain(200, 100), 'logo');
+
+    assert.deepEqual([file.width, file.height], [200, 100]);
+  });
+
+  it('refuses files that are not images', async () => {
+    await assert.rejects(
+      normalise(Buffer.from('hello'), 'logo'),
+      /not an image/,
+    );
+  });
+
+  it('refuses a GIF', async () => {
+    const gif = await sharp({
+      create: {
+        width: 100,
+        height: 100,
+        channels: 3,
+        background: '#ffffff',
+      },
+    })
+      .gif()
+      .toBuffer();
+
+    await assert.rejects(normalise(gif, 'logo'), /a gif image/);
+  });
+});
+
+describe('findUnsafeSvgContent', () => {
+  it('finds external references and event handlers', () => {
+    assert.equal(
+      findUnsafeSvgContent('<image href="https://example.com/a.png"/>'),
+      'a link to an external resource',
+    );
+    assert.equal(
+      findUnsafeSvgContent('<rect onclick="x()"/>'),
+      'an event handler attribute',
+    );
+    assert.equal(
+      findUnsafeSvgContent('<style>@import "x.css";</style>'),
+      'a CSS @import',
+    );
+  });
+
+  it('accepts internal references and embedded images', () => {
+    assert.equal(
+      findUnsafeSvgContent(
+        '<use href="#a"/><rect fill="url(#g)"/><image href="data:image/png;base64,AAAA"/>',
+      ),
+      undefined,
+    );
+  });
+});

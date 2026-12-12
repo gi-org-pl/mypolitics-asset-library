@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import { KINDS } from '../../config/kinds.ts';
+import type { Asset, ManifestFile } from '../../types/asset.ts';
+import {
+  serialiseManifest,
+  type ManifestText,
+} from '../manifest/manifest.service.ts';
+import {
+  validateAsset,
+  validateManifestTexts,
+  validateWorkflowOptions,
+} from './validation.service.ts';
+
+function asset(overrides: Partial<Asset> = {}): Asset {
+  return {
+    id: 'flag-eu',
+    file: 'assets/library/flag-eu.0123abcd.svg',
+    mime: 'image/svg+xml',
+    width: 810,
+    height: 540,
+    bytes: 1200,
+    name: { pl: 'Flaga Unii Europejskiej' },
+    source: 'https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg',
+    licence: 'public-domain',
+    added: '2026-12-12',
+    ...overrides,
+  };
+}
+
+function texts(manifests: Partial<Record<string, Asset[]>>): ManifestText[] {
+  return Object.keys(KINDS).map((kind) => ({
+    kind,
+    text: serialiseManifest({ kind, assets: manifests[kind] ?? [] }),
+  }));
+}
+
+describe('validateManifestTexts', () => {
+  it('accepts the empty manifests and a valid asset', () => {
+    const { errors, manifests } = validateManifestTexts(
+      texts({ flag: [asset()] }),
+    );
+
+    assert.deepEqual(errors, []);
+    assert.equal(manifests.length, Object.keys(KINDS).length);
+  });
+
+  it('reports a missing kind file and an unknown one', () => {
+    const files = texts({}).filter(({ kind }) => kind !== 'party');
+    files.push({
+      kind: 'unknown',
+      text: serialiseManifest({ kind: 'unknown', assets: [] }),
+    });
+
+    const { errors } = validateManifestTexts(files);
+
+    assert.ok(
+      errors.some((error) => error.includes('manifest/party.json is missing')),
+    );
+    assert.ok(
+      errors.some((error) => error.includes('"unknown" is not a kind')),
+    );
+  });
+
+  it('reports unsorted and repeated ids', () => {
+    const { errors } = validateManifestTexts(
+      texts({
+        flag: [
+          asset({ id: 'flag-pl', file: 'assets/library/flag-pl.0123abcd.svg' }),
+          asset(),
+          asset(),
+        ],
+      }),
+    );
+
+    assert.ok(errors.some((error) => error.includes('sorted by id')));
+  });
+
+  it('reports a file that is not in the canonical form', () => {
+    const manifest: ManifestFile = { kind: 'flag', assets: [] };
+    const files = texts({}).map((file) =>
+      file.kind === 'flag'
+        ? { kind: 'flag', text: JSON.stringify(manifest) }
+        : file,
+    );
+
+    const { errors } = validateManifestTexts(files);
+
+    assert.ok(errors.some((error) => error.includes('canonical form')));
+  });
+
+  it('reports schema errors', () => {
+    const files = texts({}).map((file) =>
+      file.kind === 'flag'
+        ? {
+            kind: 'flag',
+            text: serialiseManifest({
+              kind: 'flag',
+              assets: [{ ...asset(), extra: true } as Asset],
+            }),
+          }
+        : file,
+    );
+
+    const { errors } = validateManifestTexts(files);
+
+    assert.ok(errors.some((error) => error.includes('additional properties')));
+  });
+});
+
+describe('validateAsset', () => {
+  it('requires the kind as the first word of the id', () => {
+    const errors = validateAsset(asset(), 'party');
+
+    assert.ok(
+      errors.some((error) => error.includes('has to start with "party-"')),
+    );
+  });
+
+  it('requires the file key to match the id, the hash and the type', () => {
+    const errors = validateAsset(
+      asset({ file: 'assets/library/flag-pl.0123abcd.webp' }),
+      'flag',
+    );
+
+    assert.equal(errors.length, 1);
+    assert.match(errors[0] ?? '', /assets\/library\/flag-eu\.<8 hex/);
+  });
+
+  it('requires an author for licences with attribution', () => {
+    assert.ok(
+      validateAsset(asset({ licence: 'CC-BY-SA-4.0' }), 'flag').some((error) =>
+        error.includes('requires the author'),
+      ),
+    );
+    assert.deepEqual(
+      validateAsset(
+        asset({ licence: 'CC-BY-SA-4.0', author: 'Someone' }),
+        'flag',
+      ),
+      [],
+    );
+  });
+
+  it('keeps the party-logo licence for parties', () => {
+    const errors = validateAsset(asset({ licence: 'party-logo' }), 'flag');
+
+    assert.ok(errors.some((error) => error.includes('only for party')));
+  });
+
+  it('requires a photo to be a square WebP', () => {
+    const errors = validateAsset(
+      asset({
+        id: 'person-jan-kowalski',
+        file: 'assets/library/person-jan-kowalski.0123abcd.svg',
+      }),
+      'person',
+    );
+
+    assert.ok(errors.some((error) => error.includes('WebP')));
+    assert.ok(errors.some((error) => error.includes('square')));
+  });
+});
+
+describe('validateWorkflowOptions', () => {
+  it('matches the kinds and licences of the add-asset workflow', () => {
+    const workflow = readFileSync(
+      new URL('../../../.github/workflows/add-asset.yaml', import.meta.url),
+      'utf8',
+    );
+
+    assert.deepEqual(validateWorkflowOptions(workflow), []);
+  });
+
+  it('reports options that differ', () => {
+    const errors = validateWorkflowOptions(
+      'on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        options: [flag]\n',
+    );
+
+    assert.equal(errors.length, 2);
+  });
+});
