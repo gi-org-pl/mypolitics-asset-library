@@ -1,0 +1,195 @@
+{
+  "assets": [
+    {
+      "id": "flag-eu",
+      "kind": "flag",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
+      "licence": "public-domain",
+      "name": "Flag of the European Union",
+      "refs": {
+        "wikidata": "Q458"
+      }
+    },
+    {
+      "id": "party-ko",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Logo_Koalicja_Obywatelska_2023.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Koalicja_Obywatelska_2023.svg",
+      "author": "Koalicja Obywatelska",
+      "licence": "official",
+      "name": "Koalicja Obywatelska",
+      "refs": {
+        "wikidata": "Q1021144"
+      }
+    },
+    {
+      "id": "party-psl",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Logo_of_the_Polish_People%27s_Party_%282019_color%29.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Polish_People%27s_Party_(2019_color).svg",
+      "author": "Polskie Stronnictwo Ludowe",
+      "licence": "official",
+      "name": "Polskie Stronnictwo Ludowe",
+      "refs": {
+        "wikidata": "Q218477"
+      }
+    },
+    {
+      "id": "party-nowa-lewica",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Nowa_Lewica_2023.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Nowa_Lewica_2023.svg",
+      "author": "Nowa Lewica",
+      "licence": "official",
+      "name": "Nowa Lewica",
+      "refs": {
+        "wikidata": "Q107418166"
+      }
+    },
+    {
+      "id": "party-polska-2050",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Pl2050.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pl2050.svg",
+      "author": "Polska 2050",
+      "licence": "official",
+      "name": "Polska 2050",
+      "refs": {
+        "wikidata": "Q100979832"
+      }
+    },
+    {
+      "id": "party-unia-centrum",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Unia_Centrum.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Unia_Centrum.png",
+      "author": "Unia Centrum",
+      "licence": "official",
+      "name": "Unia Centrum",
+      "refs": {
+        "wikidata": "Q138337619"
+      }
+    },
+    {
+      "id": "party-centrum-dla-polski",
+      "kind": "party",
+      "file_url": "https://centrumdlapolski.pl/wp-content/uploads/2023/04/logo-podstawowe-CDP.png",
+      "source": "https://centrumdlapolski.pl/",
+      "author": "Centrum dla Polski",
+      "licence": "official",
+      "name": "Centrum dla Polski",
+      "refs": {
+        "wikidata": "Q111805413"
+      }
+    },
+    {
+      "id": "party-zieloni",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Logo_Zielonii_2023.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_Zielonii_2023.svg",
+      "author": "Zieloni",
+      "licence": "official",
+      "name": "Zieloni",
+      "refs": {
+        "wikidata": "Q199007"
+      }
+    },
+    {
+      "id": "party-pps",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Logo_PPS.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_PPS.svg",
+      "author": "Polska Partia Socjalistyczna",
+      "licence": "official",
+      "name": "Polska Partia Socjalistyczna",
+      "refs": {
+        "wikidata": "Q210431"
+      }
+    },
+    {
+      "id": "party-unia-pracy",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Arbeitsunion-Logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Arbeitsunion-Logo.svg",
+      "author": "Unia Pracy",
+      "licence": "official",
+      "name": "Unia Pracy",
+      "refs": {
+        "wikidata": "Q1506868"
+      }
+    },
+    {
+      "id": "party-pis",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Law_and_Order%27s_%28PL%29_Logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Law_and_Order%27s_(PL)_Logo.svg",
+      "author": "Prawo i Sprawiedliwość",
+      "licence": "official",
+      "name": "Prawo i Sprawiedliwość",
+      "refs": {
+        "wikidata": "Q156874"
+      }
+    },
+    {
+      "id": "party-konfederacja",
+      "kind": "party",
+      "file_url": "https://konfederacja.pl/app/uploads/cropped-Konfederacja-logo-favicon-270x270.png",
+      "source": "https://konfederacja.pl/",
+      "author": "Konfederacja Wolność i Niepodległość",
+      "licence": "official",
+      "name": "Konfederacja Wolność i Niepodległość",
+      "refs": {
+        "wikidata": "Q61568052"
+      }
+    },
+    {
+      "id": "party-nowa-nadzieja",
+      "kind": "party",
+      "file_url": "https://nowanadzieja.pl/logoblack.png",
+      "source": "https://nowanadzieja.pl/",
+      "author": "Nowa Nadzieja",
+      "licence": "official",
+      "name": "Nowa Nadzieja",
+      "refs": {
+        "wikidata": "Q4658512"
+      }
+    },
+    {
+      "id": "party-ruch-narodowy",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/National_Movement_%28Poland%29_logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:National_Movement_(Poland)_logo.svg",
+      "author": "Ruch Narodowy",
+      "licence": "official",
+      "name": "Ruch Narodowy",
+      "refs": {
+        "wikidata": "Q16597751"
+      }
+    },
+    {
+      "id": "party-razem",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Razem.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Razem.png",
+      "author": "Partia Razem",
+      "licence": "official",
+      "name": "Partia Razem",
+      "refs": {
+        "wikidata": "Q21006495"
+      }
+    },
+    {
+      "id": "party-kkp",
+      "kind": "party",
+      "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Confederation_of_the_Polish_Crown_logo.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Confederation_of_the_Polish_Crown_logo.png",
+      "author": "Konfederacja Korony Polskiej",
+      "licence": "official",
+      "name": "Konfederacja Korony Polskiej",
+      "refs": {
+        "wikidata": "Q80578532"
+      }
+    }
+  ]
+}
