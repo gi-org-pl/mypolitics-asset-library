@@ -1,17 +1,6 @@
 {
   "assets": [
     {
-      "id": "flag-eu",
-      "kind": "flag",
-      "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg",
-      "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg",
-      "licence": "public-domain",
-      "name": "Flag of the European Union",
-      "refs": {
-        "wikidata": "Q458"
-      }
-    },
-    {
       "id": "party-ko",
       "kind": "party",
       "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Logo_Koalicja_Obywatelska_2023.svg",
@@ -21,7 +10,8 @@
       "name": "Koalicja Obywatelska",
       "refs": {
         "wikidata": "Q1021144"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-psl",
@@ -33,7 +23,8 @@
       "name": "Polskie Stronnictwo Ludowe",
       "refs": {
         "wikidata": "Q218477"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-nowa-lewica",
@@ -45,7 +36,8 @@
       "name": "Nowa Lewica",
       "refs": {
         "wikidata": "Q107418166"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-polska-2050",
@@ -57,7 +49,8 @@
       "name": "Polska 2050",
       "refs": {
         "wikidata": "Q100979832"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-unia-centrum",
@@ -69,7 +62,8 @@
       "name": "Unia Centrum",
       "refs": {
         "wikidata": "Q138337619"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-centrum-dla-polski",
@@ -81,7 +75,8 @@
       "name": "Centrum dla Polski",
       "refs": {
         "wikidata": "Q111805413"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-zieloni",
@@ -93,7 +88,8 @@
       "name": "Zieloni",
       "refs": {
         "wikidata": "Q199007"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-pps",
@@ -105,7 +101,8 @@
       "name": "Polska Partia Socjalistyczna",
       "refs": {
         "wikidata": "Q210431"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-unia-pracy",
@@ -117,7 +114,8 @@
       "name": "Unia Pracy",
       "refs": {
         "wikidata": "Q1506868"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-pis",
@@ -129,7 +127,8 @@
       "name": "Prawo i Sprawiedliwość",
       "refs": {
         "wikidata": "Q156874"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-konfederacja",
@@ -141,7 +140,8 @@
       "name": "Konfederacja Wolność i Niepodległość",
       "refs": {
         "wikidata": "Q61568052"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-nowa-nadzieja",
@@ -153,7 +153,8 @@
       "name": "Nowa Nadzieja",
       "refs": {
         "wikidata": "Q4658512"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-ruch-narodowy",
@@ -165,7 +166,8 @@
       "name": "Ruch Narodowy",
       "refs": {
         "wikidata": "Q16597751"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-razem",
@@ -177,7 +179,8 @@
       "name": "Partia Razem",
       "refs": {
         "wikidata": "Q21006495"
-      }
+      },
+      "shape": "square"
     },
     {
       "id": "party-kkp",
@@ -189,7 +192,8 @@
       "name": "Konfederacja Korony Polskiej",
       "refs": {
         "wikidata": "Q80578532"
-      }
+      },
+      "shape": "square"
     }
   ]
 }
