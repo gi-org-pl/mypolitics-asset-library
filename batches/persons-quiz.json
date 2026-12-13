@@ -3,10 +3,10 @@
         {
             "id": "person-rafal-trzaskowski",
             "kind": "person",
-            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Rafa%C5%82_Trzaskowski%2C_EPP_Summit_2017.jpg/960px-Rafa%C5%82_Trzaskowski%2C_EPP_Summit_2017.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Rafa%C5%82_Trzaskowski,_EPP_Summit_2017.jpg",
-            "author": "European People's Party",
-            "licence": "CC-BY-2.0",
+            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Rafa%C5%82_Trzaskowski_Sejm_2016.JPG/1280px-Rafa%C5%82_Trzaskowski_Sejm_2016.JPG",
+            "source": "https://commons.wikimedia.org/wiki/File:Rafa%C5%82_Trzaskowski_Sejm_2016.JPG",
+            "author": "Adrian Grycuk",
+            "licence": "CC-BY-SA-3.0-PL",
             "name": "Rafał Trzaskowski",
             "refs": {
                 "wikidata": "Q9303115"
