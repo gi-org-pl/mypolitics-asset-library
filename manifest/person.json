@@ -479,20 +479,20 @@
     },
     {
       "id": "person-andrzej-grzyb",
-      "file": "assets/library/person-andrzej-grzyb.7ceb9a1c.webp",
+      "file": "assets/library/person-andrzej-grzyb.2bb19db2.webp",
       "mime": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 38600,
+      "width": 204,
+      "height": 204,
+      "bytes": 6902,
       "name": "Andrzej Grzyb",
-      "source": "https://commons.wikimedia.org/wiki/File:Polish_part-_Citizens%E2%80%99_Corner_debate_on_%27European_Year_for_Development%27_(19533097428).jpg",
-      "author": "euranet_plus",
-      "licence": "CC-BY-SA-2.0",
+      "source": "https://www.sejm.gov.pl/Sejm10.nsf/posel.xsp?id=120&type=A",
+      "author": "Kancelaria Sejmu",
+      "licence": "sejm",
       "refs": {
         "sejm": "10/120",
         "wikidata": "Q4759608"
       },
-      "added": "2026-12-12"
+      "added": "2026-12-13"
     },
     {
       "id": "person-andrzej-gut-mostowy",
@@ -816,6 +816,23 @@
         "wikidata": "Q73024817"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-anna-schmidt",
+      "file": "assets/library/person-anna-schmidt.78746a76.webp",
+      "mime": "image/webp",
+      "width": 212,
+      "height": 212,
+      "bytes": 7910,
+      "name": "Anna Schmidt",
+      "source": "https://www.sejm.gov.pl/Sejm10.nsf/posel.xsp?id=329&type=A",
+      "author": "Kancelaria Sejmu",
+      "licence": "sejm",
+      "refs": {
+        "sejm": "10/329",
+        "wikidata": "Q21282119"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-anna-sobolak",
@@ -2057,6 +2074,23 @@
         "wikidata": "Q9281962"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-grzegorz-napieralski",
+      "file": "assets/library/person-grzegorz-napieralski.26b68d20.webp",
+      "mime": "image/webp",
+      "width": 210,
+      "height": 210,
+      "bytes": 7536,
+      "name": "Grzegorz Napieralski",
+      "source": "https://www.sejm.gov.pl/Sejm10.nsf/posel.xsp?id=257&type=A",
+      "author": "Kancelaria Sejmu",
+      "licence": "sejm",
+      "refs": {
+        "sejm": "10/257",
+        "wikidata": "Q1377262"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-grzegorz-piechowiak",
@@ -4763,20 +4797,20 @@
     },
     {
       "id": "person-marek-suski",
-      "file": "assets/library/person-marek-suski.e0df779f.webp",
+      "file": "assets/library/person-marek-suski.c31ddfc1.webp",
       "mime": "image/webp",
-      "width": 512,
-      "height": 512,
-      "bytes": 46944,
+      "width": 210,
+      "height": 210,
+      "bytes": 7914,
       "name": "Marek Suski",
-      "source": "https://commons.wikimedia.org/wiki/File:Marek_Suski_Sejm_05.JPG",
-      "author": "Adrian Grycuk",
-      "licence": "CC-BY-SA-3.0-PL",
+      "source": "https://www.sejm.gov.pl/Sejm10.nsf/posel.xsp?id=360&type=A",
+      "author": "Kancelaria Sejmu",
+      "licence": "sejm",
       "refs": {
         "sejm": "10/360",
         "wikidata": "Q6758910"
       },
-      "added": "2026-12-12"
+      "added": "2026-12-13"
     },
     {
       "id": "person-marek-tomasz-hok",
