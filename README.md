@@ -284,12 +284,16 @@ the file and ask.
 | `CC-BY-SA-4.0`    | CC BY-SA 4.0                                                                                                                                                     | required |
 | `official`        | Official documents, materials, signs and symbols, such as flags and the logos of institutions and parties (art. 4 of the Polish Copyright Act); not for `person` | optional |
 | `own-work`        | Made by Generacja Innowacja                                                                                                                                      | optional |
+| `owner-provided`  | Provided by the foundation itself; the licence of the original is not verified                                                                                   | optional |
 | `public-domain`   | The work is in the public domain, as its source states                                                                                                           | optional |
 | `sejm`            | A photo of an MP from the Sejm API, which the Sejm lets everyone use free of charge with the author named; only for `person` (see below)                         | required |
 
 - **The source** is the page that states the licence, not a search result or another site that copied the file.
 - **Photos of people** need a free licence from their source (on Wikimedia Commons, usually CC BY or CC BY-SA, with
   the author as the page names them). A photo from a news site, a social network or a search engine is not free.
+- **`owner-provided`** is for a file the foundation hands over itself (for example a photo of a candidate sent on
+  Discord) when no source with a reusable licence exists. Its source is the file kept at a pinned commit of this
+  repository, and its pull request names who provided it and when. Use it only on the foundation's explicit request.
 - **Photos of MPs** come, in this order, from a photo the quizzes of myPolitics already use, when its source and
   licence are known; from Wikimedia Commons; from the Sejm API (`https://api.sejm.gov.pl/sejm/term10/MP/<id>/photo`,
   licence `sejm`, author `Kancelaria Sejmu`); or from another site only where it states a licence that allows this
