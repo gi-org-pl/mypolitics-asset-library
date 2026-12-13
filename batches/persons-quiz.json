@@ -3,8 +3,8 @@
         {
             "id": "person-rafal-trzaskowski",
             "kind": "person",
-            "file_url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Rafa%C5%82_Trzaskowski_2024_%28cropped%29.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Rafa%C5%82_Trzaskowski_2024_(cropped).jpg",
+            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Rafa%C5%82_Trzaskowski%2C_EPP_Summit_2017.jpg/960px-Rafa%C5%82_Trzaskowski%2C_EPP_Summit_2017.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Rafa%C5%82_Trzaskowski,_EPP_Summit_2017.jpg",
             "author": "European People's Party",
             "licence": "CC-BY-2.0",
             "name": "Rafał Trzaskowski",
@@ -15,10 +15,10 @@
         {
             "id": "person-magdalena-biejat",
             "kind": "person",
-            "file_url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Magdalena_Biejat_in_2025.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Magdalena_Biejat_in_2025.jpg",
-            "author": "Klub Lewicy",
-            "licence": "public-domain",
+            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Magdalena_Biejat_2023_%28cropped%29.jpg/960px-Magdalena_Biejat_2023_%28cropped%29.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Magdalena_Biejat_2023_(cropped).jpg",
+            "author": "Łukasz Kamiński",
+            "licence": "CC-BY-SA-3.0-PL",
             "name": "Magdalena Biejat",
             "refs": {
                 "sejm": "9/22",
@@ -28,9 +28,9 @@
         {
             "id": "person-karol-nawrocki",
             "kind": "person",
-            "file_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Karol_Nawrocki_%282025%29_%28cropped%29.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Karol_Nawrocki_(2025)_(cropped).jpg",
-            "author": "The White House",
+            "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Karol_Nawrocki_in_2025.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Karol_Nawrocki_in_2025.jpg",
+            "author": "DHSgov",
             "licence": "public-domain",
             "name": "Karol Nawrocki",
             "refs": {
@@ -40,10 +40,10 @@
         {
             "id": "person-grzegorz-braun",
             "kind": "person",
-            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Grzegorz_Braun%2C_Krynica_Zdr%C3%B3j.jpg/1280px-Grzegorz_Braun%2C_Krynica_Zdr%C3%B3j.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Grzegorz_Braun,_Krynica_Zdr%C3%B3j.jpg",
-            "author": "Zalasem1",
-            "licence": "CC-BY-4.0",
+            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Grzegorz_Braun_Sejm_2019.jpg/960px-Grzegorz_Braun_Sejm_2019.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Grzegorz_Braun_Sejm_2019.jpg",
+            "author": "Adrian Grycuk",
+            "licence": "CC-BY-SA-3.0-PL",
             "name": "Grzegorz Braun",
             "refs": {
                 "sejm": "9/34",
@@ -53,10 +53,10 @@
         {
             "id": "person-joanna-senyszyn",
             "kind": "person",
-            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Senyszyn%2C_Joanna-2405.jpg/1280px-Senyszyn%2C_Joanna-2405.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Senyszyn,_Joanna-2405.jpg",
-            "author": "Foto-AG Gymnasium Melle",
-            "licence": "CC-BY-SA-3.0",
+            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Joanna_Senyszyn_Sejm_2019.jpg/960px-Joanna_Senyszyn_Sejm_2019.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Joanna_Senyszyn_Sejm_2019.jpg",
+            "author": "Adrian Grycuk",
+            "licence": "CC-BY-SA-3.0-PL",
             "name": "Joanna Senyszyn",
             "refs": {
                 "sejm": "9/336",
@@ -85,18 +85,6 @@
             "name": "Artur Bartoszewicz",
             "refs": {
                 "wikidata": "Q109736541"
-            }
-        },
-        {
-            "id": "person-krzysztof-stanowski",
-            "kind": "person",
-            "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Krzysztof_Stanowski_%282025%29_%28cropped%29.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Krzysztof_Stanowski_(2025)_(cropped).jpg",
-            "author": "Tony Montana",
-            "licence": "CC0-1.0",
-            "name": "Krzysztof Stanowski",
-            "refs": {
-                "wikidata": "Q56339782"
             }
         },
         {
@@ -134,42 +122,6 @@
             "refs": {
                 "sejm": "9/168",
                 "wikidata": "Q1683061"
-            }
-        },
-        {
-            "id": "person-romuald-starosielec",
-            "kind": "person",
-            "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Romuald_Starosielec_2019.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Romuald_Starosielec_2019.jpg",
-            "author": "Kuba Krupinski",
-            "licence": "CC-BY-SA-4.0",
-            "name": "Romuald Starosielec",
-            "refs": {
-                "wikidata": "Q125693728"
-            }
-        },
-        {
-            "id": "person-marek-szolc",
-            "kind": "person",
-            "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/RMF_MAXX_-_interview_with_Marek_Szolc.jpg/1280px-RMF_MAXX_-_interview_with_Marek_Szolc.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:RMF_MAXX_-_interview_with_Marek_Szolc.jpg",
-            "author": "Tomasz Molina",
-            "licence": "CC-BY-SA-4.0",
-            "name": "Marek Szolc",
-            "refs": {
-                "wikidata": "Q123906197"
-            }
-        },
-        {
-            "id": "person-szymon-pekala",
-            "kind": "person",
-            "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/SzymonP%C4%99kala.png",
-            "source": "https://commons.wikimedia.org/wiki/File:SzymonP%C4%99kala.png",
-            "author": "Szymon Pękała",
-            "licence": "CC-BY-SA-4.0",
-            "name": "Szymon Pękala",
-            "refs": {
-                "wikidata": "Q107630118"
             }
         },
         {
@@ -225,25 +177,15 @@
         {
             "id": "person-beata-maciejewska",
             "kind": "person",
-            "file_url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Beata_Maciejewska_odbiera_za%C5%9Bwiadczenie_o_wyborze_na_pos%C5%82a_IX_kadencji.JPG",
-            "source": "https://commons.wikimedia.org/wiki/File:Beata_Maciejewska_odbiera_za%C5%9Bwiadczenie_o_wyborze_na_pos%C5%82a_IX_kadencji.JPG",
-            "author": "Sejm RP",
-            "licence": "CC-BY-2.0",
+            "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Beata_Maciejewska_2023_%28cropped%29.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Beata_Maciejewska_2023_(cropped).jpg",
+            "author": "Klub Lewicy",
+            "licence": "public-domain",
             "name": "Beata Maciejewska",
             "refs": {
                 "sejm": "9/226",
                 "wikidata": "Q73679465"
             }
-        },
-        {
-            "id": "person-cezary-switala",
-            "kind": "person",
-            "file_url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Switala.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Switala.jpg",
-            "author": "Cezary Świtała",
-            "licence": "public-domain",
-            "name": "Cezary Świtała",
-            "refs": {}
         }
     ]
 }
