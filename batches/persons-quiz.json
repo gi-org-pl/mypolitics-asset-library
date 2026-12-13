@@ -193,6 +193,17 @@
             }
         },
         {
+            "id": "person-romuald-starosielec",
+            "kind": "person",
+            "file_url": "https://raw.githubusercontent.com/gi-org-pl/mypolitics-asset-library/4031fccaa280675dbb2c6de74272938008ac00cc/sources/persons/person-romuald-starosielec.png",
+            "source": "https://github.com/gi-org-pl/mypolitics-asset-library/blob/4031fccaa280675dbb2c6de74272938008ac00cc/sources/persons/person-romuald-starosielec.png",
+            "licence": "owner-provided",
+            "name": "Romuald Starosielec",
+            "refs": {
+                "wikidata": "Q125693728"
+            }
+        },
+        {
             "id": "person-tobiasz-bochenski",
             "kind": "person",
             "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Tobiasz_Bochenski_2024.jpg/1280px-Tobiasz_Bochenski_2024.jpg",
