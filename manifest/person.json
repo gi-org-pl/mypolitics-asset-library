@@ -971,6 +971,22 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-artur-bartoszewicz",
+      "file": "assets/library/person-artur-bartoszewicz.3a9128bd.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 25890,
+      "name": "Artur Bartoszewicz",
+      "source": "https://commons.wikimedia.org/wiki/File:Artur_Bartoszewicz_2025_HQ_(cropped).jpg",
+      "author": "Polskie Radio RDC (Radio Dla Ciebie)",
+      "licence": "CC-BY-3.0",
+      "refs": {
+        "wikidata": "Q109736541"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-artur-chojecki",
       "file": "assets/library/person-artur-chojecki.603e3730.webp",
       "mime": "image/webp",
@@ -1243,6 +1259,23 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-beata-maciejewska",
+      "file": "assets/library/person-beata-maciejewska.caa9e5e8.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 52404,
+      "name": "Beata Maciejewska",
+      "source": "https://commons.wikimedia.org/wiki/File:Beata_Maciejewska_odbiera_za%C5%9Bwiadczenie_o_wyborze_na_pos%C5%82a_IX_kadencji.JPG",
+      "author": "Sejm RP",
+      "licence": "CC-BY-2.0",
+      "refs": {
+        "sejm": "9/226",
+        "wikidata": "Q73679465"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-bogumila-olbrys",
       "file": "assets/library/person-bogumila-olbrys.84ef182a.webp",
       "mime": "image/webp",
@@ -1394,6 +1427,19 @@
         "wikidata": "Q123119066"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-cezary-switala",
+      "file": "assets/library/person-cezary-switala.e3264d0c.webp",
+      "mime": "image/webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 10228,
+      "name": "Cezary Świtała",
+      "source": "https://commons.wikimedia.org/wiki/File:Switala.jpg",
+      "author": "Cezary Świtała",
+      "licence": "public-domain",
+      "added": "2026-12-13"
     },
     {
       "id": "person-cezary-tomczyk",
@@ -2008,6 +2054,23 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-grzegorz-braun",
+      "file": "assets/library/person-grzegorz-braun.f8001ebc.webp",
+      "mime": "image/webp",
+      "width": 396,
+      "height": 396,
+      "bytes": 27502,
+      "name": "Grzegorz Braun",
+      "source": "https://commons.wikimedia.org/wiki/File:Grzegorz_Braun,_Krynica_Zdr%C3%B3j.jpg",
+      "author": "Zalasem1",
+      "licence": "CC-BY-4.0",
+      "refs": {
+        "sejm": "9/34",
+        "wikidata": "Q168205"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-grzegorz-gaza",
       "file": "assets/library/person-grzegorz-gaza.14bedf36.webp",
       "mime": "image/webp",
@@ -2535,6 +2598,23 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-jakub-kulesza",
+      "file": "assets/library/person-jakub-kulesza.5f0de6e3.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 37404,
+      "name": "Jakub Kulesza",
+      "source": "https://commons.wikimedia.org/wiki/File:Jakub_Kulesza_Sejm_2016.JPG",
+      "author": "Adrian Grycuk",
+      "licence": "CC-BY-SA-3.0-PL",
+      "refs": {
+        "sejm": "9/201",
+        "wikidata": "Q21282067"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-jakub-rutnicki",
       "file": "assets/library/person-jakub-rutnicki.10a60fc7.webp",
       "mime": "image/webp",
@@ -2654,6 +2734,22 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-jan-zygmuntowski",
+      "file": "assets/library/person-jan-zygmuntowski.174b4c25.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 37760,
+      "name": "Jan Zygmuntowski",
+      "source": "https://commons.wikimedia.org/wiki/File:Zdj%C4%99cie_portretowe_Jana_Oleszczuka-_Zygmuntowskiego.jpg",
+      "author": "Kaja Róg",
+      "licence": "CC-BY-SA-4.0",
+      "refs": {
+        "wikidata": "Q136029956"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-janusz-cichon",
       "file": "assets/library/person-janusz-cichon.3f718436.webp",
       "mime": "image/webp",
@@ -2686,6 +2782,23 @@
         "wikidata": "Q55390664"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-janusz-korwin-mikke",
+      "file": "assets/library/person-janusz-korwin-mikke.9c7ea30c.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 36286,
+      "name": "Janusz Korwin-Mikke",
+      "source": "https://commons.wikimedia.org/wiki/File:Janusz_Korwin-Mikke_Sejm_2016.JPG",
+      "author": "Adrian Grycuk",
+      "licence": "CC-BY-SA-3.0-PL",
+      "refs": {
+        "sejm": "9/168",
+        "wikidata": "Q1683061"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-janusz-kowalski",
@@ -2909,6 +3022,22 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-jerzy-wcisla",
+      "file": "assets/library/person-jerzy-wcisla.3efd3397.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 31610,
+      "name": "Jerzy Wcisła",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerzy_Wcis%C5%82a_Kancelaria_Senatu_2023.jpg",
+      "author": "Łukasz Kamiński",
+      "licence": "CC-BY-SA-3.0-PL",
+      "refs": {
+        "wikidata": "Q21282154"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-joanna-borowiak",
       "file": "assets/library/person-joanna-borowiak.9769574f.webp",
       "mime": "image/webp",
@@ -2992,6 +3121,23 @@
         "wikidata": "Q439058"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-joanna-senyszyn",
+      "file": "assets/library/person-joanna-senyszyn.f938766e.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 38074,
+      "name": "Joanna Senyszyn",
+      "source": "https://commons.wikimedia.org/wiki/File:Senyszyn,_Joanna-2405.jpg",
+      "author": "Foto-AG Gymnasium Melle",
+      "licence": "CC-BY-SA-3.0",
+      "refs": {
+        "sejm": "9/336",
+        "wikidata": "Q275679"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-joanna-wicha",
@@ -3130,6 +3276,22 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-karol-nawrocki",
+      "file": "assets/library/person-karol-nawrocki.35e3df1f.webp",
+      "mime": "image/webp",
+      "width": 497,
+      "height": 497,
+      "bytes": 32498,
+      "name": "Karol Nawrocki",
+      "source": "https://commons.wikimedia.org/wiki/File:Karol_Nawrocki_(2025)_(cropped).jpg",
+      "author": "The White House",
+      "licence": "public-domain",
+      "refs": {
+        "wikidata": "Q17704749"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-karolina-pawliczak",
       "file": "assets/library/person-karolina-pawliczak.7aee40e8.webp",
       "mime": "image/webp",
@@ -3213,6 +3375,23 @@
         "wikidata": "Q71160486"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-katarzyna-kretkowska",
+      "file": "assets/library/person-katarzyna-kretkowska.48323174.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 47166,
+      "name": "Katarzyna Kretkowska",
+      "source": "https://commons.wikimedia.org/wiki/File:Katarzyna_Kretkowska_Sejm_2019.jpg",
+      "author": "Adrian Grycuk",
+      "licence": "CC-BY-SA-3.0-PL",
+      "refs": {
+        "sejm": "9/186",
+        "wikidata": "Q72922606"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-katarzyna-krolak",
@@ -3810,6 +3989,22 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-krzysztof-stanowski",
+      "file": "assets/library/person-krzysztof-stanowski.232f0fc1.webp",
+      "mime": "image/webp",
+      "width": 422,
+      "height": 422,
+      "bytes": 28452,
+      "name": "Krzysztof Stanowski",
+      "source": "https://commons.wikimedia.org/wiki/File:Krzysztof_Stanowski_(2025)_(cropped).jpg",
+      "author": "Tony Montana",
+      "licence": "CC0-1.0",
+      "refs": {
+        "wikidata": "Q56339782"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-krzysztof-szczucki",
       "file": "assets/library/person-krzysztof-szczucki.d06144ce.webp",
       "mime": "image/webp",
@@ -4099,6 +4294,22 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-maciej-maciak",
+      "file": "assets/library/person-maciej-maciak.67709c4d.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 22146,
+      "name": "Maciej Maciak",
+      "source": "https://commons.wikimedia.org/wiki/File:Maciej_Maciak_(cropped).jpg",
+      "author": "portal wloclawek",
+      "licence": "CC-BY-2.0",
+      "refs": {
+        "wikidata": "Q131970088"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-maciej-malecki",
       "file": "assets/library/person-maciej-malecki.15ac2ba5.webp",
       "mime": "image/webp",
@@ -4148,6 +4359,23 @@
         "wikidata": "Q123125992"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-magdalena-biejat",
+      "file": "assets/library/person-magdalena-biejat.60cdc262.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 49390,
+      "name": "Magdalena Biejat",
+      "source": "https://commons.wikimedia.org/wiki/File:Magdalena_Biejat_in_2025.jpg",
+      "author": "Klub Lewicy",
+      "licence": "public-domain",
+      "refs": {
+        "sejm": "9/22",
+        "wikidata": "Q71056770"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-magdalena-filiks",
@@ -4813,6 +5041,22 @@
       "added": "2026-12-13"
     },
     {
+      "id": "person-marek-szolc",
+      "file": "assets/library/person-marek-szolc.f1c91b11.webp",
+      "mime": "image/webp",
+      "width": 417,
+      "height": 417,
+      "bytes": 21118,
+      "name": "Marek Szolc",
+      "source": "https://commons.wikimedia.org/wiki/File:RMF_MAXX_-_interview_with_Marek_Szolc.jpg",
+      "author": "Tomasz Molina",
+      "licence": "CC-BY-SA-4.0",
+      "refs": {
+        "wikidata": "Q123906197"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-marek-tomasz-hok",
       "file": "assets/library/person-marek-tomasz-hok.c114b239.webp",
       "mime": "image/webp",
@@ -4845,6 +5089,22 @@
         "wikidata": "Q72921250"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-marek-woch",
+      "file": "assets/library/person-marek-woch.52fb0fd0.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 33174,
+      "name": "Marek Woch",
+      "source": "https://commons.wikimedia.org/wiki/File:Marek_Woch.jpg",
+      "author": "Ogólnopolska Federacja „BEZPARTYJNI I SAMORZĄDOWCY”",
+      "licence": "CC-BY-2.0",
+      "refs": {
+        "wikidata": "Q131909551"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-maria-joanna-kozlakiewicz",
@@ -6309,6 +6569,22 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-rafal-trzaskowski",
+      "file": "assets/library/person-rafal-trzaskowski.aa1ba8c9.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 27474,
+      "name": "Rafał Trzaskowski",
+      "source": "https://commons.wikimedia.org/wiki/File:Rafa%C5%82_Trzaskowski_2024_(cropped).jpg",
+      "author": "European People's Party",
+      "licence": "CC-BY-2.0",
+      "refs": {
+        "wikidata": "Q9303115"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-rafal-weber",
       "file": "assets/library/person-rafal-weber.c041ed9e.webp",
       "mime": "image/webp",
@@ -6494,6 +6770,22 @@
         "wikidata": "Q55937"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-romuald-starosielec",
+      "file": "assets/library/person-romuald-starosielec.d027994f.webp",
+      "mime": "image/webp",
+      "width": 456,
+      "height": 456,
+      "bytes": 20374,
+      "name": "Romuald Starosielec",
+      "source": "https://commons.wikimedia.org/wiki/File:Romuald_Starosielec_2019.jpg",
+      "author": "Kuba Krupinski",
+      "licence": "CC-BY-SA-4.0",
+      "refs": {
+        "wikidata": "Q125693728"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-ryszard-bartosik",
@@ -6836,6 +7128,22 @@
       "added": "2026-12-12"
     },
     {
+      "id": "person-szymon-pekala",
+      "file": "assets/library/person-szymon-pekala.d0c8d600.webp",
+      "mime": "image/webp",
+      "width": 396,
+      "height": 396,
+      "bytes": 16400,
+      "name": "Szymon Pękala",
+      "source": "https://commons.wikimedia.org/wiki/File:SzymonP%C4%99kala.png",
+      "author": "Szymon Pękała",
+      "licence": "CC-BY-SA-4.0",
+      "refs": {
+        "wikidata": "Q107630118"
+      },
+      "added": "2026-12-13"
+    },
+    {
       "id": "person-szymon-pogoda",
       "file": "assets/library/person-szymon-pogoda.72fdadd5.webp",
       "mime": "image/webp",
@@ -6970,6 +7278,22 @@
         "wikidata": "Q125097154"
       },
       "added": "2026-12-12"
+    },
+    {
+      "id": "person-tobiasz-bochenski",
+      "file": "assets/library/person-tobiasz-bochenski.5c14f162.webp",
+      "mime": "image/webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 44574,
+      "name": "Tobiasz Bocheński",
+      "source": "https://commons.wikimedia.org/wiki/File:Tobiasz_Bochenski_2024.jpg",
+      "author": "Gabriel Piętka",
+      "licence": "CC-BY-SA-4.0",
+      "refs": {
+        "wikidata": "Q85869517"
+      },
+      "added": "2026-12-13"
     },
     {
       "id": "person-tomasz-glogowski",
