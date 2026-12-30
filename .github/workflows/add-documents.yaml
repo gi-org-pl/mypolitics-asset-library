@@ -1,0 +1,186 @@
+name: add-documents
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Tag of the release of this repository whose files are published'
+        required: true
+        type: string
+      folder:
+        description: 'Folder under assets/library/ to publish into: lowercase words joined with "-", such as edu'
+        required: true
+        type: string
+      replace:
+        description: 'Replace files that are already published under the same name'
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: add-documents
+
+env:
+  AWS_REGION: eu-central-1
+  BUCKET: mypolitics-assets
+  ROLE: arn:aws:iam::905418349549:role/mypolitics-asset-library-github-upload
+  PUBLIC_BASE_URL: https://assets.mypolitics.pl
+  RESERVED_FOLDERS: manifest
+  MAX_BYTES: '52428800'
+  MAX_FILES: '100'
+  TYPES: |
+    pdf|application/pdf|inline|application/pdf
+    zip|application/zip|attachment|application/zip
+    docx|application/vnd.openxmlformats-officedocument.wordprocessingml.document|attachment|application/vnd.openxmlformats-officedocument.wordprocessingml.document
+    xlsx|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|attachment|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    pptx|application/vnd.openxmlformats-officedocument.presentationml.presentation|attachment|application/vnd.openxmlformats-officedocument.presentationml.presentation
+    odt|application/vnd.oasis.opendocument.text|attachment|application/vnd.oasis.opendocument.text
+    ods|application/vnd.oasis.opendocument.spreadsheet|attachment|application/vnd.oasis.opendocument.spreadsheet
+    odp|application/vnd.oasis.opendocument.presentation|attachment|application/vnd.oasis.opendocument.presentation
+    epub|application/epub+zip|attachment|application/epub+zip
+    csv|text/csv; charset=utf-8|attachment|text/csv,text/plain
+    txt|text/plain; charset=utf-8|inline|text/plain
+
+jobs:
+  add:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE: ${{ inputs.release }}
+      FOLDER: ${{ inputs.folder }}
+      REPLACE: ${{ inputs.replace }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: 'Check the folder and the release tag'
+        run: |
+          if ! [[ "$FOLDER" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || (( ${#FOLDER} > 64 )); then
+            echo '::error::The folder is lowercase letters and digits joined with "-", at most 64 characters.'
+            exit 1
+          fi
+          for reserved in $RESERVED_FOLDERS; do
+            if [[ "$FOLDER" == "$reserved" ]]; then
+              echo "::error::$FOLDER is used by the asset library itself."
+              exit 1
+            fi
+          done
+          if ! [[ "$RELEASE" =~ ^[A-Za-z0-9._-]{1,100}$ ]]; then
+            echo '::error::The release tag has characters other than letters, digits, ".", "_" and "-".'
+            exit 1
+          fi
+      - name: 'Download the files of the release'
+        run: |
+          mkdir -p dl
+          gh release download "$RELEASE" --dir dl --pattern '*'
+          release_id=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE" --jq .id)
+          gh api --paginate "repos/$GH_REPO/releases/$release_id/assets" \
+            --jq '.[] | [.name, .size, .digest] | @tsv' > assets.tsv
+      - name: 'Check the files'
+        run: |
+          : > uploads.tsv
+          count=0
+          while IFS=$'\t' read -r name size digest; do
+            count=$((count + 1))
+            if (( count > MAX_FILES )); then
+              echo "::error::The release has more than $MAX_FILES files."
+              exit 1
+            fi
+            if ! [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+$ ]]; then
+              echo "::error::$name is not a plain lowercase name."
+              exit 1
+            fi
+            ext=${name##*.}
+            row=$(grep -m1 "^$ext|" <<<"$TYPES" || true)
+            if [[ -z "$row" ]]; then
+              echo "::error::$name has an extension that is not published."
+              exit 1
+            fi
+            IFS='|' read -r _ served disposition detected <<<"$row"
+            if [[ ! -f "dl/$name" ]]; then
+              echo "::error::$name was not downloaded."
+              exit 1
+            fi
+            actual=$(stat -c %s "dl/$name")
+            if (( actual == 0 || actual > MAX_BYTES || actual != size )); then
+              echo "::error::$name is $actual bytes; the limit is $MAX_BYTES and the release says $size."
+              exit 1
+            fi
+            sha=$(sha256sum "dl/$name" | cut -d' ' -f1)
+            if [[ "sha256:$sha" != "$digest" ]]; then
+              echo "::error::$name has the SHA-256 $sha, not the $digest of the release."
+              exit 1
+            fi
+            mime=$(file --brief --mime-type "dl/$name")
+            if [[ ",$detected," != *",$mime,"* ]]; then
+              echo "::error::$name is $mime, not $detected."
+              exit 1
+            fi
+            printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$served" "$actual" "$disposition" "$sha" >> uploads.tsv
+          done < assets.tsv
+          if (( count == 0 )); then
+            echo '::error::The release has no files.'
+            exit 1
+          fi
+          echo "$count files checked."
+      - name: 'Configure AWS credentials'
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: 'Refuse to replace files by accident'
+        if: env.REPLACE != 'true'
+        run: |
+          aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "assets/library/$FOLDER/" --output json > listing.json
+          jq -r '.Contents[]?.Key' listing.json > published.txt
+          taken=0
+          while IFS=$'\t' read -r name served size disposition sha; do
+            if grep -qFx "assets/library/$FOLDER/$name" published.txt; then
+              echo "::error::$PUBLIC_BASE_URL/assets/library/$FOLDER/$name is already published; run again with replace to overwrite it."
+              taken=1
+            fi
+          done < uploads.tsv
+          exit $taken
+      - name: 'Upload the files'
+        run: |
+          guard=()
+          if [[ "$REPLACE" != true ]]; then
+            guard=(--if-none-match '*')
+          fi
+          while IFS=$'\t' read -r name served size disposition sha; do
+            aws s3api put-object --bucket "$BUCKET" --key "assets/library/$FOLDER/$name" --body "dl/$name" \
+              --content-type "$served" --content-disposition "$disposition; filename=\"$name\"" \
+              --cache-control 'public, max-age=3600' "${guard[@]}" > /dev/null
+            echo "Uploaded assets/library/$FOLDER/$name."
+          done < uploads.tsv
+      - name: 'Check the public addresses'
+        run: |
+          {
+            echo '### Published'
+            echo
+            echo '| Address | Type | Bytes | SHA-256 |'
+            echo '| --- | --- | --- | --- |'
+          } >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          while IFS=$'\t' read -r name served size disposition sha; do
+            url="$PUBLIC_BASE_URL/assets/library/$FOLDER/$name"
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              result=$(curl --silent --location --output /dev/null --write-out '%{http_code} %{content_type} %{size_download}' "$url" || true)
+              if [[ "$result" == "200 $served $size" ]]; then
+                ok=1
+                break
+              fi
+              sleep 5
+            done
+            if (( ok )); then
+              echo "| $url | $served | $size | \`$sha\` |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$url answered '$result', expected '200 $served $size'."
+              failed=1
+            fi
+          done < uploads.tsv
+          exit $failed

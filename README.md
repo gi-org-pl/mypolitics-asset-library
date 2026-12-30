@@ -129,6 +129,36 @@ the same manifest file does the run fail, and it has to be run again.
   point to it. If the file itself has to go (for example after a takedown request), ask an admin: the workflow's role
   cannot delete anything.
 
+## Publishing documents
+
+The upload role may write only under `assets/library/`, so documents for the public (PDF, Office and OpenDocument
+files, EPUB, ZIP, CSV and text) go to `assets/library/<folder>/` with the
+[`add-documents`](.github/workflows/add-documents.yaml) workflow, such as `edu` for the education materials. They are
+not assets: they have no manifest entry, and the library never lists or deletes them.
+
+1. Attach the files to a release of this repository (`gh release create <tag> <files>`). The repository is public, so
+   put nothing in the release that is not meant for the public. Every file of the release is published under its own
+   name, which is lowercase letters and digits joined with `-`, with the extension of a published type.
+2. Run the workflow on `main`:
+
+    ```shell
+    gh workflow run add-documents.yaml -R gi-org-pl/mypolitics-asset-library --ref main \
+      -f release=edu-2026-12-30 -f folder=edu
+    ```
+
+    The folder is lowercase words joined with `-`, other than `manifest`, which the library itself uses (the images
+    are files directly under `assets/library/`). A file that is already published is replaced only with
+    `-f replace=true`.
+
+The address is `https://assets.mypolitics.pl/assets/library/<folder>/<name>`. Before anything is uploaded the workflow
+checks the SHA-256 of every file against the digest GitHub keeps for the release asset, the real type of the file
+(not just its extension) against its extension, and a size of at most 50 MB. The types are the table `TYPES` at the top
+of the workflow: the extension, the `Content-Type`, whether the browser shows the file (`inline`) or downloads it
+(`attachment`) and the types that `file` may report for it; a new type is one more row. Nothing that a browser
+executes (HTML, SVG, JavaScript) is in it. The last step opens every address and fails unless it answers 200 with the
+right type and size; the run summary lists each address with its size and SHA-256. The files are cached for an hour,
+because a file can be replaced.
+
 ## Standards
 
 ### Ids
