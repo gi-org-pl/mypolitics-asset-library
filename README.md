@@ -129,6 +129,27 @@ the same manifest file does the run fail, and it has to be run again.
   point to it. If the file itself has to go (for example after a takedown request), ask an admin: the workflow's role
   cannot delete anything.
 
+## Publishing documents
+
+The upload role may write only under `assets/library/`, so documents for the public (PDF and ZIP, such as the
+education materials) go to `assets/library/edu/` with the [`add-documents`](.github/workflows/add-documents.yaml)
+workflow. They are not assets: they have no manifest entry, and the library never lists or deletes them.
+
+1. Attach the files to a release of this repository (`gh release create <tag> <files>`). The repository is public, so
+   put nothing in the release that is not meant for the public.
+2. List each file in [`documents/edu.sha256`](documents/edu.sha256) in the format of `sha256sum` (`<hash>  <name>`), in a
+   pull request. A name is lowercase letters and digits joined with `-`, with the extension `pdf` or `zip`.
+3. After the merge, run the workflow on `main` with the tag of the release:
+
+    ```shell
+    gh workflow run add-documents.yaml -R gi-org-pl/mypolitics-asset-library --ref main -f release=<tag>
+    ```
+
+The workflow publishes only the files of the list, after it has checked their SHA-256, their real type (not just the
+extension) and a size of at most 50 MB. The address is `https://assets.mypolitics.pl/assets/library/edu/<name>`;
+its last step opens every address and fails unless it answers 200 with the right type and size. Publishing a name
+again replaces the file, so the files are cached for an hour only.
+
 ## Standards
 
 ### Ids
