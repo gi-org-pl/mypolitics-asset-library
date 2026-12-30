@@ -67,6 +67,10 @@ export const LICENCES = {
     name: 'Own work of Generacja Innowacja',
     attribution: false,
   },
+  'owner-provided': {
+    name: 'Provided by Generacja Innowacja for this library; the licence of the original is not verified',
+    attribution: false,
+  },
   'public-domain': {
     name: 'Public domain',
     attribution: false,
