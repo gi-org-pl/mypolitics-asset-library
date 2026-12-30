@@ -1,0 +1,130 @@
+name: add-documents
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Tag of the release of this repository whose files are published'
+        required: true
+        type: string
+
+concurrency:
+  group: add-documents
+
+env:
+  AWS_REGION: eu-central-1
+  BUCKET: mypolitics-assets
+  ROLE: arn:aws:iam::905418349549:role/mypolitics-asset-library-github-upload
+  PREFIX: assets/library/edu/
+  PUBLIC_BASE_URL: https://assets.mypolitics.pl
+  LIST: documents/edu.sha256
+  MAX_BYTES: '52428800'
+
+jobs:
+  add:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 'Download the files of the release'
+        env:
+          RELEASE: ${{ inputs.release }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! [[ "$RELEASE" =~ ^[A-Za-z0-9._-]{1,100}$ ]]; then
+            echo '::error::The release tag has characters other than letters, digits, ".", "_" and "-".'
+            exit 1
+          fi
+          mkdir -p dl
+          gh release download "$RELEASE" --dir dl --pattern '*'
+      - name: 'Check the files against the list'
+        run: |
+          # The list (documents/edu.sha256, reviewed in a pull request) is the only thing that decides what is published:
+          # a file of the release that is not in it is ignored.
+          : > uploads.tsv
+          count=0
+          while read -r hash name extra; do
+            [[ -z "$hash" ]] && continue
+            if [[ -n "$extra" ]] || ! [[ "$hash" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::Malformed line in $LIST: $hash $name"
+              exit 1
+            fi
+            if ! [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*\.(pdf|zip)$ ]]; then
+              echo "::error::$name is not a plain lowercase name with the extension pdf or zip."
+              exit 1
+            fi
+            if [[ ! -f "dl/$name" ]]; then
+              echo "::error::$name is in $LIST but not in the release."
+              exit 1
+            fi
+            size=$(stat -c %s "dl/$name")
+            if (( size == 0 || size > MAX_BYTES )); then
+              echo "::error::$name is $size bytes; the limit is $MAX_BYTES."
+              exit 1
+            fi
+            echo "$hash  dl/$name" | sha256sum --check --strict -
+            mime=$(file --brief --mime-type "dl/$name")
+            case "$name" in
+              *.pdf) expected=application/pdf; disposition=inline ;;
+              *.zip) expected=application/zip; disposition=attachment ;;
+            esac
+            if [[ "$mime" != "$expected" ]]; then
+              echo "::error::$name is $mime, not $expected."
+              exit 1
+            fi
+            printf '%s\t%s\t%s\t%s\n' "$name" "$expected" "$size" "$disposition" >> uploads.tsv
+            count=$((count + 1))
+          done < "$LIST"
+          if (( count == 0 )); then
+            echo "::error::$LIST has no files."
+            exit 1
+          fi
+          echo "$count files checked."
+      - name: 'Configure AWS credentials'
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: 'Upload the files'
+        run: |
+          # The files are replaced when the same name is published again, so they are cached for an hour only.
+          while IFS=$'\t' read -r name mime size disposition; do
+            aws s3api put-object --bucket "$BUCKET" --key "$PREFIX$name" --body "dl/$name" \
+              --content-type "$mime" --content-disposition "$disposition; filename=\"$name\"" \
+              --cache-control 'public, max-age=3600' > /dev/null
+            echo "Uploaded $PREFIX$name."
+          done < uploads.tsv
+      - name: 'Check the public addresses'
+        run: |
+          {
+            echo '### Published'
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          while IFS=$'\t' read -r name mime size disposition; do
+            url="$PUBLIC_BASE_URL/$PREFIX$name"
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              result=$(curl --silent --location --output /dev/null --write-out '%{http_code} %{content_type} %{size_download}' "$url" || true)
+              if [[ "$result" == "200 $mime $size" ]]; then
+                ok=1
+                break
+              fi
+              sleep 5
+            done
+            if (( ok )); then
+              echo "- $url ($mime, $size bytes)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$url answered '$result', expected '200 $mime $size'."
+              failed=1
+            fi
+          done < uploads.tsv
+          exit $failed
