@@ -15,6 +15,32 @@
       "added": "2026-12-30"
     },
     {
+      "id": "other-mypolitics-logo",
+      "file": "assets/library/other-mypolitics-logo.ed2c448c.svg",
+      "mime": "image/svg+xml",
+      "width": 585,
+      "height": 96,
+      "bytes": 5658,
+      "name": "myPolitics logo",
+      "source": "https://mypolitics.pl/quizzes/mypolitics",
+      "author": "myPolitics",
+      "licence": "own-work",
+      "added": "2026-12-30"
+    },
+    {
+      "id": "other-prezydencki-2025-logo",
+      "file": "assets/library/other-prezydencki-2025-logo.3058737a.svg",
+      "mime": "image/svg+xml",
+      "width": 355,
+      "height": 97,
+      "bytes": 5466,
+      "name": "Prezydencki 2025 logo",
+      "source": "https://mypolitics.pl/quizzes/prezydencki2025",
+      "author": "myPolitics",
+      "licence": "own-work",
+      "added": "2026-12-30"
+    },
+    {
       "id": "other-warszawski-radar-wyborczy-logo",
       "file": "assets/library/other-warszawski-radar-wyborczy-logo.01035c62.svg",
       "mime": "image/svg+xml",
