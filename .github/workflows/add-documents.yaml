@@ -7,6 +7,15 @@ on:
         description: 'Tag of the release of this repository whose files are published'
         required: true
         type: string
+      folder:
+        description: 'Folder under assets/library/ to publish into: lowercase words joined with "-", such as edu'
+        required: true
+        type: string
+      replace:
+        description: 'Replace files that are already published under the same name'
+        required: true
+        default: false
+        type: boolean
 
 concurrency:
   group: add-documents
@@ -15,10 +24,22 @@ env:
   AWS_REGION: eu-central-1
   BUCKET: mypolitics-assets
   ROLE: arn:aws:iam::905418349549:role/mypolitics-asset-library-github-upload
-  PREFIX: assets/library/edu/
   PUBLIC_BASE_URL: https://assets.mypolitics.pl
-  LIST: documents/edu.sha256
+  RESERVED_FOLDERS: manifest
   MAX_BYTES: '52428800'
+  MAX_FILES: '100'
+  TYPES: |
+    pdf|application/pdf|inline|application/pdf
+    zip|application/zip|attachment|application/zip
+    docx|application/vnd.openxmlformats-officedocument.wordprocessingml.document|attachment|application/vnd.openxmlformats-officedocument.wordprocessingml.document
+    xlsx|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet|attachment|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    pptx|application/vnd.openxmlformats-officedocument.presentationml.presentation|attachment|application/vnd.openxmlformats-officedocument.presentationml.presentation
+    odt|application/vnd.oasis.opendocument.text|attachment|application/vnd.oasis.opendocument.text
+    ods|application/vnd.oasis.opendocument.spreadsheet|attachment|application/vnd.oasis.opendocument.spreadsheet
+    odp|application/vnd.oasis.opendocument.presentation|attachment|application/vnd.oasis.opendocument.presentation
+    epub|application/epub+zip|attachment|application/epub+zip
+    csv|text/csv; charset=utf-8|attachment|text/csv,text/plain
+    txt|text/plain; charset=utf-8|inline|text/plain
 
 jobs:
   add:
@@ -28,63 +49,80 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    env:
+      RELEASE: ${{ inputs.release }}
+      FOLDER: ${{ inputs.folder }}
+      REPLACE: ${{ inputs.replace }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: 'Checkout repository'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: 'Download the files of the release'
-        env:
-          RELEASE: ${{ inputs.release }}
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+      - name: 'Check the folder and the release tag'
         run: |
+          if ! [[ "$FOLDER" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || (( ${#FOLDER} > 64 )); then
+            echo '::error::The folder is lowercase letters and digits joined with "-", at most 64 characters.'
+            exit 1
+          fi
+          for reserved in $RESERVED_FOLDERS; do
+            if [[ "$FOLDER" == "$reserved" ]]; then
+              echo "::error::$FOLDER is used by the asset library itself."
+              exit 1
+            fi
+          done
           if ! [[ "$RELEASE" =~ ^[A-Za-z0-9._-]{1,100}$ ]]; then
             echo '::error::The release tag has characters other than letters, digits, ".", "_" and "-".'
             exit 1
           fi
+      - name: 'Download the files of the release'
+        run: |
           mkdir -p dl
           gh release download "$RELEASE" --dir dl --pattern '*'
-      - name: 'Check the files against the list'
+          release_id=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE" --jq .id)
+          gh api --paginate "repos/$GH_REPO/releases/$release_id/assets" \
+            --jq '.[] | [.name, .size, .digest] | @tsv' > assets.tsv
+      - name: 'Check the files'
         run: |
-          # The list (documents/edu.sha256, reviewed in a pull request) is the only thing that decides what is published:
-          # a file of the release that is not in it is ignored.
           : > uploads.tsv
           count=0
-          while read -r hash name extra; do
-            [[ -z "$hash" ]] && continue
-            if [[ -n "$extra" ]] || ! [[ "$hash" =~ ^[0-9a-f]{64}$ ]]; then
-              echo "::error::Malformed line in $LIST: $hash $name"
-              exit 1
-            fi
-            if ! [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*\.(pdf|zip)$ ]]; then
-              echo "::error::$name is not a plain lowercase name with the extension pdf or zip."
-              exit 1
-            fi
-            if [[ ! -f "dl/$name" ]]; then
-              echo "::error::$name is in $LIST but not in the release."
-              exit 1
-            fi
-            size=$(stat -c %s "dl/$name")
-            if (( size == 0 || size > MAX_BYTES )); then
-              echo "::error::$name is $size bytes; the limit is $MAX_BYTES."
-              exit 1
-            fi
-            echo "$hash  dl/$name" | sha256sum --check --strict -
-            mime=$(file --brief --mime-type "dl/$name")
-            case "$name" in
-              *.pdf) expected=application/pdf; disposition=inline ;;
-              *.zip) expected=application/zip; disposition=attachment ;;
-            esac
-            if [[ "$mime" != "$expected" ]]; then
-              echo "::error::$name is $mime, not $expected."
-              exit 1
-            fi
-            printf '%s\t%s\t%s\t%s\n' "$name" "$expected" "$size" "$disposition" >> uploads.tsv
+          while IFS=$'\t' read -r name size digest; do
             count=$((count + 1))
-          done < "$LIST"
+            if (( count > MAX_FILES )); then
+              echo "::error::The release has more than $MAX_FILES files."
+              exit 1
+            fi
+            if ! [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+$ ]]; then
+              echo "::error::$name is not a plain lowercase name."
+              exit 1
+            fi
+            ext=${name##*.}
+            row=$(grep -m1 "^$ext|" <<<"$TYPES" || true)
+            if [[ -z "$row" ]]; then
+              echo "::error::$name has an extension that is not published."
+              exit 1
+            fi
+            IFS='|' read -r _ served disposition detected <<<"$row"
+            if [[ ! -f "dl/$name" ]]; then
+              echo "::error::$name was not downloaded."
+              exit 1
+            fi
+            actual=$(stat -c %s "dl/$name")
+            if (( actual == 0 || actual > MAX_BYTES || actual != size )); then
+              echo "::error::$name is $actual bytes; the limit is $MAX_BYTES and the release says $size."
+              exit 1
+            fi
+            sha=$(sha256sum "dl/$name" | cut -d' ' -f1)
+            if [[ "sha256:$sha" != "$digest" ]]; then
+              echo "::error::$name has the SHA-256 $sha, not the $digest of the release."
+              exit 1
+            fi
+            mime=$(file --brief --mime-type "dl/$name")
+            if [[ ",$detected," != *",$mime,"* ]]; then
+              echo "::error::$name is $mime, not $detected."
+              exit 1
+            fi
+            printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$served" "$actual" "$disposition" "$sha" >> uploads.tsv
+          done < assets.tsv
           if (( count == 0 )); then
-            echo "::error::$LIST has no files."
+            echo '::error::The release has no files.'
             exit 1
           fi
           echo "$count files checked."
@@ -93,37 +131,52 @@ jobs:
         with:
           role-to-assume: ${{ env.ROLE }}
           aws-region: ${{ env.AWS_REGION }}
+      - name: 'Refuse to replace files by accident'
+        if: env.REPLACE != 'true'
+        run: |
+          taken=0
+          while IFS=$'\t' read -r name served size disposition sha; do
+            if output=$(aws s3api head-object --bucket "$BUCKET" --key "assets/library/$FOLDER/$name" 2>&1); then
+              echo "::error::$PUBLIC_BASE_URL/assets/library/$FOLDER/$name is already published; run again with replace to overwrite it."
+              taken=1
+            elif ! grep -q -E 'Not Found|404' <<<"$output"; then
+              echo "$output" >&2
+              exit 1
+            fi
+          done < uploads.tsv
+          exit $taken
       - name: 'Upload the files'
         run: |
-          # The files are replaced when the same name is published again, so they are cached for an hour only.
-          while IFS=$'\t' read -r name mime size disposition; do
-            aws s3api put-object --bucket "$BUCKET" --key "$PREFIX$name" --body "dl/$name" \
-              --content-type "$mime" --content-disposition "$disposition; filename=\"$name\"" \
+          while IFS=$'\t' read -r name served size disposition sha; do
+            aws s3api put-object --bucket "$BUCKET" --key "assets/library/$FOLDER/$name" --body "dl/$name" \
+              --content-type "$served" --content-disposition "$disposition; filename=\"$name\"" \
               --cache-control 'public, max-age=3600' > /dev/null
-            echo "Uploaded $PREFIX$name."
+            echo "Uploaded assets/library/$FOLDER/$name."
           done < uploads.tsv
       - name: 'Check the public addresses'
         run: |
           {
             echo '### Published'
             echo
+            echo '| Address | Type | Bytes | SHA-256 |'
+            echo '| --- | --- | --- | --- |'
           } >> "$GITHUB_STEP_SUMMARY"
           failed=0
-          while IFS=$'\t' read -r name mime size disposition; do
-            url="$PUBLIC_BASE_URL/$PREFIX$name"
+          while IFS=$'\t' read -r name served size disposition sha; do
+            url="$PUBLIC_BASE_URL/assets/library/$FOLDER/$name"
             ok=0
             for attempt in 1 2 3 4 5; do
               result=$(curl --silent --location --output /dev/null --write-out '%{http_code} %{content_type} %{size_download}' "$url" || true)
-              if [[ "$result" == "200 $mime $size" ]]; then
+              if [[ "$result" == "200 $served $size" ]]; then
                 ok=1
                 break
               fi
               sleep 5
             done
             if (( ok )); then
-              echo "- $url ($mime, $size bytes)" >> "$GITHUB_STEP_SUMMARY"
+              echo "| $url | $served | $size | \`$sha\` |" >> "$GITHUB_STEP_SUMMARY"
             else
-              echo "::error::$url answered '$result', expected '200 $mime $size'."
+              echo "::error::$url answered '$result', expected '200 $served $size'."
               failed=1
             fi
           done < uploads.tsv
