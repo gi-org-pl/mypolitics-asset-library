@@ -1,4 +1,44 @@
 {
   "kind": "other",
-  "assets": []
+  "assets": [
+    {
+      "id": "other-eurowyborczy-2024-logo",
+      "file": "assets/library/other-eurowyborczy-2024-logo.7d2e648a.svg",
+      "mime": "image/svg+xml",
+      "width": 111,
+      "height": 24,
+      "bytes": 5063,
+      "name": "Eurowyborczy 2024 logo",
+      "source": "https://mypolitics.pl/quizzes/eurowyborczy-2024",
+      "author": "myPolitics",
+      "licence": "own-work",
+      "added": "2026-12-30"
+    },
+    {
+      "id": "other-warszawski-radar-wyborczy-logo",
+      "file": "assets/library/other-warszawski-radar-wyborczy-logo.01035c62.svg",
+      "mime": "image/svg+xml",
+      "width": 114,
+      "height": 24,
+      "bytes": 13998,
+      "name": "Warszawski Radar Wyborczy logo",
+      "source": "https://mypolitics.pl/quizzes/warszawski-radar-wyborczy",
+      "author": "myPolitics",
+      "licence": "own-work",
+      "added": "2026-12-30"
+    },
+    {
+      "id": "other-wyborczy-2023-logo",
+      "file": "assets/library/other-wyborczy-2023-logo.5373ee58.svg",
+      "mime": "image/svg+xml",
+      "width": 113,
+      "height": 24,
+      "bytes": 3815,
+      "name": "Wyborczy 2023 logo",
+      "source": "https://mypolitics.pl/quizzes/wyborczy-2023",
+      "author": "myPolitics",
+      "licence": "own-work",
+      "added": "2026-12-30"
+    }
+  ]
 }
