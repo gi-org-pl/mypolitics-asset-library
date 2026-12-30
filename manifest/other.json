@@ -41,6 +41,19 @@
       "added": "2026-12-30"
     },
     {
+      "id": "other-tozsamosc-logo",
+      "file": "assets/library/other-tozsamosc-logo.4b6be409.svg",
+      "mime": "image/svg+xml",
+      "width": 625,
+      "height": 99,
+      "bytes": 4419,
+      "name": "Identity quiz logo",
+      "source": "https://mypolitics.pl/quizzes/qt-2025",
+      "author": "myPolitics",
+      "licence": "own-work",
+      "added": "2026-12-30"
+    },
+    {
       "id": "other-warszawski-radar-wyborczy-logo",
       "file": "assets/library/other-warszawski-radar-wyborczy-logo.01035c62.svg",
       "mime": "image/svg+xml",
