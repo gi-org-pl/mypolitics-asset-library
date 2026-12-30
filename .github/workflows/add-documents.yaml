@@ -134,23 +134,26 @@ jobs:
       - name: 'Refuse to replace files by accident'
         if: env.REPLACE != 'true'
         run: |
+          aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "assets/library/$FOLDER/" --output json > listing.json
+          jq -r '.Contents[]?.Key' listing.json > published.txt
           taken=0
           while IFS=$'\t' read -r name served size disposition sha; do
-            if output=$(aws s3api head-object --bucket "$BUCKET" --key "assets/library/$FOLDER/$name" 2>&1); then
+            if grep -qFx "assets/library/$FOLDER/$name" published.txt; then
               echo "::error::$PUBLIC_BASE_URL/assets/library/$FOLDER/$name is already published; run again with replace to overwrite it."
               taken=1
-            elif ! grep -q -E 'Not Found|404' <<<"$output"; then
-              echo "$output" >&2
-              exit 1
             fi
           done < uploads.tsv
           exit $taken
       - name: 'Upload the files'
         run: |
+          guard=()
+          if [[ "$REPLACE" != true ]]; then
+            guard=(--if-none-match '*')
+          fi
           while IFS=$'\t' read -r name served size disposition sha; do
             aws s3api put-object --bucket "$BUCKET" --key "assets/library/$FOLDER/$name" --body "dl/$name" \
               --content-type "$served" --content-disposition "$disposition; filename=\"$name\"" \
-              --cache-control 'public, max-age=3600' > /dev/null
+              --cache-control 'public, max-age=3600' "${guard[@]}" > /dev/null
             echo "Uploaded assets/library/$FOLDER/$name."
           done < uploads.tsv
       - name: 'Check the public addresses'
